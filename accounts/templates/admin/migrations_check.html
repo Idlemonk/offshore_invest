@@ -1,0 +1,27 @@
+{% extends 'admin/base_site.html' %}
+
+{% block title %}Migrations Status{% endblock %}
+
+{% block content %}
+<div class="schema-container" style="max-width: 1200px; margin: 20px auto; padding: 0 20px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h1>📋 Migrations Status</h1>
+        <a href="{% url 'admin:schema_viewer' %}" class="button">← Back to Schema Viewer</a>
+    </div>
+    
+    <div style="background: var(--bg-card); border-radius: 12px; padding: 20px; border: 1px solid var(--border-color);">
+        <pre style="background: var(--bg-secondary); padding: 15px; border-radius: 8px; overflow-x: auto; font-size: 12px; color: var(--text-secondary); margin: 0;">
+{{ migrations_output }}
+        </pre>
+    </div>
+    
+    <div style="margin-top: 20px; padding: 15px; background: rgba(74, 144, 217, 0.1); border-radius: 8px;">
+        <h3>💡 What to look for:</h3>
+        <ul style="margin-top: 10px; margin-left: 20px; color: var(--neutral-color);">
+            <li><span style="color: var(--secondary-color);">[X]</span> = Migration applied</li>
+            <li><span style="color: var(--alert-color);">[ ]</span> = Migration NOT applied (run `python manage.py migrate`)</li>
+            <li>All migrations should be marked with [X] for your app</li>
+        </ul>
+    </div>
+</div>
+{% endblock %}

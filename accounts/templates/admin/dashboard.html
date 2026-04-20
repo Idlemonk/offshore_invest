@@ -1,0 +1,35 @@
+{% extends 'admin/base_admin.html' %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div>
+    <h1>Welcome back, {{ user.username }}</h1>
+    
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin: 30px 0;">
+        <div style="background: var(--bg-card); padding: 20px; border-radius: 12px; text-align: center;">
+            <div style="font-size: 32px; font-weight: bold; color: var(--primary-color);">{{ total_users }}</div>
+            <div style="color: var(--neutral-color);">Total Users</div>
+        </div>
+        <div style="background: var(--bg-card); padding: 20px; border-radius: 12px; text-align: center;">
+            <div style="font-size: 32px; font-weight: bold; color: var(--secondary-color);">{{ new_users_7d }}</div>
+            <div style="color: var(--neutral-color);">New Users (7 days)</div>
+        </div>
+    </div>
+    
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-top: 30px;">
+        <a href="{% url 'admin_tools:kyc_list' %}" style="background: var(--bg-card); padding: 20px; border-radius: 12px; text-decoration: none; text-align: center; color: var(--text-primary);">
+            🆔 KYC Review
+        </a>
+        <a href="{% url 'admin_tools:order_list' %}" style="background: var(--bg-card); padding: 20px; border-radius: 12px; text-decoration: none; text-align: center; color: var(--text-primary);">
+            💰 Order Review
+        </a>
+        <a href="{% url 'admin_tools:user_list' %}" style="background: var(--bg-card); padding: 20px; border-radius: 12px; text-decoration: none; text-align: center; color: var(--text-primary);">
+            👥 User Management
+        </a>
+        <a href="{% url 'admin_tools:price_list' %}" style="background: var(--bg-card); padding: 20px; border-radius: 12px; text-decoration: none; text-align: center; color: var(--text-primary);">
+            📈 Price Management
+        </a>
+    </div>
+</div>
+{% endblock %}

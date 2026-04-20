@@ -1,0 +1,21 @@
+{% extends 'admin/base_admin.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: center; align-items: center; min-height: 60vh;">
+    <div style="text-align: center;">
+        <div style="font-size: 64px; margin-bottom: 20px;">🚧</div>
+        <h1>{{ title }}</h1>
+        <p style="color: var(--neutral-color); margin: 20px 0;">
+            This feature is currently under construction.
+        </p>
+        <p style="color: var(--neutral-color);">
+            It will be available in the next phase of development.
+        </p>
+        <a href="{% url 'admin_tools:dashboard' %}" class="btn-primary" style="display: inline-block; margin-top: 30px;">
+            ← Back to Dashboard
+        </a>
+    </div>
+</div>
+{% endblock %}

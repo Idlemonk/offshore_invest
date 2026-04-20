@@ -1,3 +1,4 @@
+from accounts.admin_tools import schema_viewer, check_migrations
 from django.urls import path
 from django.contrib.auth import views as auth_views
 from accounts.views import (
@@ -48,7 +49,11 @@ urlpatterns = [
              template_name='accounts/password_reset_complete.html'
          ),
          name='password_reset_complete'),
+
+    path('admin/schema/', schema_viewer, name = 'schema_viwer'),
+    path('admin/schema/migrations/', check_migrations, name='migrations_check'),
          ]
+
 
     
 

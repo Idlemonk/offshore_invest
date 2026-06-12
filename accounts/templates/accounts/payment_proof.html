@@ -1,0 +1,66 @@
+{% extends 'accounts/base.html' %}
+{% load static %}
+
+{% block title %}Submit Payment Proof{% endblock %}
+
+{% block content %}
+<div class="dashboard-container" style="max-width: 600px; margin: 0 auto;">
+    <div class="payment-card" style="background: var(--bg-card-light); border-radius: 16px; border: 1px solid var(--border-color-light); padding: 32px;">
+        
+        <div style="text-align: center; margin-bottom: 32px;">
+            <div style="background: var(--secondary-color); width: 60px; height: 60px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 16px;">
+                <i class="fas fa-file-invoice" style="font-size: 28px; color: white;"></i>
+            </div>
+            <h1>Submit Payment Proof</h1>
+            <p style="color: var(--text-secondary-light);">Order #{{ order.id }} • {{ order.get_asset_type_display }}</p>
+        </div>
+        
+        <div class="info-box" style="background: var(--bg-secondary-light); border-radius: 12px; padding: 16px; margin-bottom: 24px;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                <span>Amount to send:</span>
+                <strong>{{ crypto_amount|floatformat:8 }} {{ order.payment_method }}</strong>
+            </div>
+            <div style="margin-top: 12px;">
+                <span>Wallet Address:</span>
+                <code style="display: block; word-break: break-all; background: var(--bg-primary-light); padding: 8px; border-radius: 6px; margin-top: 4px;">
+                    {{ wallet_address }}
+                </code>
+                <button class="btn-secondary btn-sm" style="margin-top: 8px;" onclick="copyToClipboard('{{ wallet_address }}')">
+                    <i class="fas fa-copy"></i> Copy Address
+                </button>
+            </div>
+        </div>
+        
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            <div class="form-group" style="margin-bottom: 20px;">
+                <label>Transaction Hash (TXID) *</label>
+                <input type="text" name="transaction_hash" required placeholder="Paste your transaction hash here">
+                <small style="color: var(--text-secondary-light);">This is the unique identifier from your wallet transaction</small>
+            </div>
+            
+            <div class="form-group" style="margin-bottom: 24px;">
+                <label>Screenshot (Optional, max 4MB)</label>
+                <input type="file" name="screenshot" accept="image/jpeg,image/png,image/jpg">
+                <small>Upload a screenshot of the transaction confirmation</small>
+            </div>
+            
+            <button type="submit" class="btn-primary" style="width: 100%; padding: 14px;">
+                <i class="fas fa-paper-plane"></i> Submit for Verification
+            </button>
+        </form>
+        
+        <div style="text-align: center; margin-top: 20px;">
+            <a href="{% url 'accounts:buy' %}" style="color: var(--text-secondary-light);">← Cancel and go back</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    function copyToClipboard(text) {
+        navigator.clipboard.writeText(text);
+        alert('Wallet address copied to clipboard!');
+    }
+</script>
+{% endblock %}

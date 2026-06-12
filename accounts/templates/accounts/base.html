@@ -6,21 +6,21 @@
     <title>Offshore Investment - {% block title %}{% endblock %}</title>
     {% load static %}
     
-    <!-- MAIN CSS FILE - THIS WAS MISSING! -->
+    <!-- MAIN CSS FILE -->
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
     
-    <!-- Font Awesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- Font Awesome (Free, Open Source, Immediate Use) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     
-    <!-- Google Fonts for better typography -->
+    <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     
-    <!-- Particles.js and Chart.js CDN (moved to head for better loading) -->
+    <!-- Particles.js and Chart.js -->
     <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
-    <!-- Kimi-style Theme Toggle -->
+    <!-- Theme Toggle -->
     <button class="theme-toggle" 
             id="theme-toggle"
             aria-label="{% if request.dark_mode %}Switch to light mode{% else %}Switch to dark mode{% endif %}"
@@ -34,7 +34,7 @@
         <div class="nav-links">
             <a href="{% url 'accounts:homepage' %}" class="nav-link">Home</a>
             {% if user.is_authenticated %}
-                <a href="#" class="nav-link" onclick="showComingSoon('dashboard')">Dashboard</a>
+                <a href="{% url 'accounts:dashboard' %}" class="nav-link">Dashboard</a>
                 <a href="#" class="nav-link" onclick="showComingSoon('portfolio')">Portfolio</a>
                 <a href="{% url 'accounts:logout' %}" class="nav-link">Logout ({{ user.username }})</a>
             {% else %}
@@ -64,9 +64,7 @@
         <p>Invest in Bitcoin, Gold, Stocks and more!</p>
     </footer>
 
-    <!-- Theme and Utility JavaScript -->
     <script>
-        // Theme Toggle Functions
         (function() {
             const colorMode = document.documentElement.getAttribute('color-mode');
             updateThemeIcons(colorMode);
@@ -119,7 +117,6 @@
             return cookieValue;
         }
 
-        // Coming Soon Function for non-working buttons
         function showComingSoon(feature) {
             const toast = document.createElement('div');
             toast.className = 'toast-notification';
@@ -143,7 +140,6 @@
             }, 3000);
         }
 
-        // Add loading state to buttons when clicked
         document.addEventListener('DOMContentLoaded', function() {
             document.querySelectorAll('.btn-primary, .btn-secondary').forEach(btn => {
                 btn.addEventListener('click', function(e) {
@@ -157,5 +153,6 @@
             });
         });
     </script>
+    {%include 'includes/report_button.html'%}
 </body>
 </html>

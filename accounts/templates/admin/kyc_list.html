@@ -1,0 +1,170 @@
+{% extends 'admin/base_admin.html' %}
+
+{% block title %}KYC Review{% endblock %}
+{% block page_title %}KYC Verification Review{% endblock %}
+{% block page_subtitle %}Review and approve user identity documents{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="tabs">
+        <a href="?status=PENDING" class="tab {% if status_filter == 'PENDING' %}active{% endif %}">
+            Pending ({{ pending_count }})
+        </a>
+        <a href="?status=VERIFIED" class="tab {% if status_filter == 'VERIFIED' %}active{% endif %}">
+            Verified ({{ verified_count }})
+        </a>
+        <a href="?status=REJECTED" class="tab {% if status_filter == 'REJECTED' %}active{% endif %}">
+            Rejected ({{ rejected_count }})
+        </a>
+    </div>
+    
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>User</th>
+                <th>Email</th>
+                <th>Submitted</th>
+                <th>Documents</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for kyc in page_obj %}
+            <tr>
+                <td><strong>{{ kyc.user.username }}</strong></td>
+                <td>{{ kyc.user.email }}</td>
+                <td>{{ kyc.submitted_at|date:"Y-m-d H:i" }}</td>
+                <td>
+                    {% with docs=kyc.documents.all %}
+                        {% for doc in docs %}
+                            {% if doc.document_type == 'DRIVERS_LICENSE' %}📄 License{% endif %}
+                            {% if doc.document_type == 'SELFIE' %}📸 Selfie{% endif %}
+                        {% endfor %}
+                    {% endwith %}
+                </td>
+                <td>
+                    {% if kyc.status == 'PENDING' %}
+                        <span class="badge badge-warning">Pending</span>
+                    {% elif kyc.status == 'VERIFIED' %}
+                        <span class="badge badge-success">Verified</span>
+                    {% elif kyc.status == 'REJECTED' %}
+                        <span class="badge badge-neutral">Rejected</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <button class="btn-secondary btn-sm" onclick="openModal('modal-{{ kyc.id }}')">
+                        Review
+                    </button>
+                </td>
+            </tr>
+            
+            <!-- Review Modal for this KYC -->
+            <div id="modal-{{ kyc.id }}" class="modal">
+                <div class="modal-content" style="max-width: 900px;">
+                    <div class="modal-header">
+                        <h3>Review KYC: {{ kyc.user.username }}</h3>
+                        <button class="close-modal" onclick="closeModal('modal-{{ kyc.id }}')">&times;</button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="document-grid">
+                            {% with docs=kyc.documents.all %}
+                                {% for doc in docs %}
+                                <div class="document-box">
+                                    <h4>{{ doc.get_document_type_display }}</h4>
+                                    {% if doc.file %}
+                                        {% if doc.file.url|lower|slice:"-4:" == ".pdf" %}
+                                            <iframe src="{{ doc.file.url }}" width="100%" height="300"></iframe>
+                                        {% else %}
+                                            <img src="{{ doc.file.url }}" class="document-image" alt="{{ doc.document_type }}">
+                                        {% endif %}
+                                    {% else %}
+                                        <p>No file uploaded</p>
+                                    {% endif %}
+                                </div>
+                                {% endfor %}
+                            {% endwith %}
+                        </div>
+                        
+                        <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border-color);">
+                            <p><strong>User:</strong> {{ kyc.user.username }}</p>
+                            <p><strong>Email:</strong> {{ kyc.user.email }}</p>
+                            <p><strong>Submitted:</strong> {{ kyc.submitted_at|date:"Y-m-d H:i" }}</p>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        {% if kyc.status == 'PENDING' %}
+                            <form method="post" action="{% url 'admin_tools:kyc_approve' kyc.id %}" style="display: inline;">
+                                {% csrf_token %}
+                                <button type="submit" class="btn-primary">✅ Approve</button>
+                            </form>
+                            <button class="btn-danger" onclick="showRejectForm({{ kyc.id }})">❌ Reject</button>
+                            
+                            <div id="reject-form-{{ kyc.id }}" style="display: none; margin-top: 20px;">
+                                <form method="post" action="{% url 'admin_tools:kyc_reject' kyc.id %}">
+                                    {% csrf_token %}
+                                    <div class="form-group">
+                                        <label>Rejection Reason</label>
+                                        <select name="rejection_reason" required>
+                                            <option value="">Select reason...</option>
+                                            <option value="BLURRY">Image is blurry or unclear</option>
+                                            <option value="WRONG_FORMAT">Wrong file format</option>
+                                            <option value="EXPIRED">Document expired</option>
+                                            <option value="NAME_MISMATCH">Name does not match account</option>
+                                            <option value="SELFIE_MISMATCH">Selfie doesn't match ID</option>
+                                            <option value="OTHER">Other reason</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Additional Details</label>
+                                        <textarea name="rejection_details" rows="2" placeholder="Enter specific details..."></textarea>
+                                    </div>
+                                    <input type="hidden" name="document_id" value="{% for doc in kyc.documents.all %}{{ doc.id }}{% endfor %}">
+                                    <button type="submit" class="btn-danger">Confirm Rejection</button>
+                                    <button type="button" class="btn-secondary" onclick="hideRejectForm({{ kyc.id }})">Cancel</button>
+                                </form>
+                            </div>
+                        {% else %}
+                            <button class="btn-secondary" onclick="closeModal('modal-{{ kyc.id }}')">Close</button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <tr>
+                <td colspan="6" style="text-align: center; padding: 60px;">
+                    <i class="fas fa-check-circle" style="font-size: 48px; color: var(--secondary-color); margin-bottom: 16px; display: block;"></i>
+                    <h3>No pending KYC submissions</h3>
+                    <p style="color: var(--neutral-color);">All caught up!</p>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    
+    <!-- Pagination -->
+    {% if page_obj.has_other_pages %}
+    <div class="pagination">
+        {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}{% if status_filter %}&status={{ status_filter }}{% endif %}">← Previous</a>
+        {% endif %}
+        
+        <span class="current">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        
+        {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}{% if status_filter %}&status={{ status_filter }}{% endif %}">Next →</a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+
+<script>
+    function showRejectForm(kycId) {
+        document.getElementById('reject-form-' + kycId).style.display = 'block';
+    }
+    
+    function hideRejectForm(kycId) {
+        document.getElementById('reject-form-' + kycId).style.display = 'none';
+    }
+</script>
+{% endblock %}

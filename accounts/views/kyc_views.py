@@ -34,9 +34,67 @@ def kyc_wizard(request):
     kyc, created = KYC.objects.get_or_create(user=request.user)
     
     # Check if already verified
-    if kyc.status == 'VERIFIED':
+    '''if kyc.status == 'VERIFIED':
         messages.info(request, "You are already verified!")
-        return redirect('accounts:homepage')
+        return redirect('accounts:homepage')'''
+    
+    identity_doc = kyc.documents.filter(document_type_in=['DRIVERS_LICENSE', 'PASSPORT', 'NATIONAL_ID']).first()
+    selfie_doc = kyc.documents.filter(document_type="SELFIE").first()
+
+
+    # Only show pending message if BOTH documents exist
+    if identity_doc and selfie_doc and kyc.status == 'PENDING':
+        messages.info(request, "Your documents are already submitted and pending review.")
+        return redirect('accounts:kyc_status')
+    
+    # Handle POST 
+    if request.method == 'POST':
+        doc_type = request.POST.get('document_type')
+        file = request.FILES.get('document_file')
+        
+        if doc_type == 'IDENTITY':
+            # Save identity document
+            KYCDocument.objects.create(
+                kyc=kyc,
+                document_type=doc_type,
+                file=file,
+                file_name=file.name,
+                file_size=file.size,
+                status='PENDING'
+            )
+            messages.success(request, "Identity document uploaded! Now upload your selfie.")
+            return redirect('accounts:kyc_wizard')
+        
+        elif doc_type == 'SELFIE':
+            # Save selfie
+            KYCDocument.objects.create(
+                kyc=kyc,
+                document_type='SELFIE',
+                file=file,
+                file_name=file.name,
+                file_size=file.size,
+                status='PENDING'
+            )
+            
+            # NEW: Only change status to PENDING if BOTH documents exist
+            if kyc.are_documents_complete():
+                kyc.status = 'PENDING'
+                kyc.submitted_at = timezone.now()
+                kyc.save()
+                messages.success(request, "Both documents submitted! Awaiting verification.")
+            else:
+                messages.success(request, "Selfie uploaded! Your identity document is still needed.")
+            
+            return redirect('accounts:kyc_status')
+    
+    # Show appropriate step (GET request)
+    if not identity_doc:
+        return render(request, 'accounts/kyc_identity.html', {'step': 1, 'total_steps': 2})
+    elif identity_doc and not selfie_doc:
+        return render(request, 'accounts/kyc_selfie.html', {'step': 2, 'total_steps': 2})
+    else:
+        return redirect('accounts:kyc_status')
+
     
     # Check if verification is pending
     if kyc.status == 'PENDING':

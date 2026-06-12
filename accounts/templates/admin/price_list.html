@@ -1,0 +1,104 @@
+{% extends 'admin/base_admin.html' %}
+
+{% block title %}Price Management{% endblock %}
+{% block page_title %}Price Management{% endblock %}
+{% block page_subtitle %}View and update asset prices{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h3>Current Asset Prices</h3>
+        <a href="{% url 'admin_tools:refresh_prices' %}" class="btn-primary btn-sm">
+            <i class="fas fa-sync-alt"></i> Refresh All
+        </a>
+    </div>
+    
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Asset</th>
+                <th>Current Price (API)</th>
+                <th>Last API Update</th>
+                <th>Manual Override</th>
+                <th>Last Manual Update</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for price in price_data %}
+            <tr id="row-{{ price.asset }}">
+                <td><strong>{{ price.display_name }}</strong></td>
+                <td id="price-{{ price.asset }}">${{ price.current_price|floatformat:2 }}</td>
+                <td>{{ price.last_update|date:"Y-m-d H:i"|default:"Never" }}</td>
+                <td id="manual-{{ price.asset }}">
+                    {% if price.manual_price %}
+                        ${{ price.manual_price|floatformat:2 }}
+                    {% else %}
+                        <span class="badge badge-neutral">Not set</span>
+                    {% endif %}
+                </td>
+                <td>{{ price.manual_time|date:"Y-m-d H:i"|default:"—" }}</td>
+                <td>
+                    <button class="btn-secondary btn-sm" onclick="openEditModal('{{ price.asset }}', '{{ price.display_name }}', {{ price.current_price }})">
+                        <i class="fas fa-edit"></i> Edit
+                    </button>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    
+    <div style="margin-top: 20px; padding: 16px; background: rgba(74, 144, 217, 0.05); border-radius: 8px;">
+        <p style="font-size: 13px; color: var(--neutral-color);">
+            <i class="fas fa-info-circle"></i> Prices are automatically fetched from APIs every hour. 
+            Use manual override if API is unavailable or you need to adjust a price.
+        </p>
+    </div>
+</div>
+
+<!-- Edit Price Modal -->
+<div id="editPriceModal" class="modal">
+    <div class="modal-content" style="max-width: 450px;">
+        <div class="modal-header">
+            <h3>Update Price</h3>
+            <button class="close-modal" onclick="closeModal('editPriceModal')">&times;</button>
+        </div>
+        <form method="post" action="{% url 'admin_tools:update_price' %}">
+            {% csrf_token %}
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Asset</label>
+                    <input type="text" id="edit-asset-name" readonly style="background: var(--bg-primary);">
+                    <input type="hidden" id="edit-asset-type" name="asset_type">
+                </div>
+                <div class="form-group">
+                    <label>Current Price (from API)</label>
+                    <input type="text" id="edit-current-price" readonly style="background: var(--bg-primary);">
+                </div>
+                <div class="form-group">
+                    <label>New Price (USD)</label>
+                    <input type="number" step="0.01" name="new_price" id="edit-new-price" required placeholder="Enter new price">
+                </div>
+                <div class="form-group">
+                    <label>Note</label>
+                    <textarea name="note" rows="2" placeholder="Reason for manual update (optional)" style="width: 100%;"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-secondary" onclick="closeModal('editPriceModal')">Cancel</button>
+                <button type="submit" class="btn-primary">Update Price</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function openEditModal(asset, displayName, currentPrice) {
+        document.getElementById('edit-asset-name').value = displayName;
+        document.getElementById('edit-asset-type').value = asset;
+        document.getElementById('edit-current-price').value = '$' + currentPrice.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+        document.getElementById('edit-new-price').value = currentPrice;
+        openModal('editPriceModal');
+    }
+</script>
+{% endblock %}

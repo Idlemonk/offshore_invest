@@ -1,0 +1,223 @@
+{% extends 'admin/base_admin.html' %}
+
+{% block title %}User: {{ user_obj.username }}{% endblock %}
+{% block page_title %}{{ user_obj.username }}{% endblock %}
+{% block page_subtitle %}User ID: {{ user_obj.id }} • Member since {{ user_obj.date_joined|date:"F j, Y" }}{% endblock %}
+
+{% block content %}
+<!-- Basic Info Card -->
+<div class="card">
+    <div class="card-header">
+        <h3>Basic Information</h3>
+        <div>
+            {% if user_obj.is_active %}
+                <form method="post" action="{% url 'admin_tools:freeze_user' user_obj.id %}" style="display: inline;">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="freeze">
+                    <button type="submit" class="btn-danger btn-sm">❄️ Freeze Account</button>
+                </form>
+            {% else %}
+                <form method="post" action="{% url 'admin_tools:freeze_user' user_obj.id %}" style="display: inline;">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="unfreeze">
+                    <button type="submit" class="btn-primary btn-sm">🔓 Unfreeze Account</button>
+                </form>
+            {% endif %}
+            <a href="{% url 'admin_tools:impersonate_user' user_obj.id %}" class="btn-secondary btn-sm">👤 Impersonate User</a>
+        </div>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px;">
+        <div>
+            <p><strong>Username:</strong> {{ user_obj.username }}</p>
+            <p><strong>Email:</strong> {{ user_obj.email }}</p>
+            <p><strong>First Name:</strong> {{ user_obj.first_name|default:"Not provided" }}</p>
+            <p><strong>Last Name:</strong> {{ user_obj.last_name|default:"Not provided" }}</p>
+        </div>
+        <div>
+            <p><strong>KYC Status:</strong> 
+                {% if kyc_status == 'VERIFIED' %}
+                    <span class="badge badge-success">Verified</span>
+                {% elif kyc_status == 'PENDING' %}
+                    <span class="badge badge-warning">Pending</span>
+                {% else %}
+                    <span class="badge badge-neutral">Not Started</span>
+                {% endif %}
+            </p>
+            <p><strong>Account Status:</strong> 
+                {% if user_obj.is_active %}
+                    <span class="badge badge-success">Active</span>
+                {% else %}
+                    <span class="badge badge-neutral">Frozen</span>
+                {% endif %}
+            </p>
+            <p><strong>Last Login:</strong> {{ user_obj.last_login|date:"Y-m-d H:i"|default:"Never" }}</p>
+        </div>
+    </div>
+</div>
+
+<!-- Portfolio Holdings Card -->
+<div class="card">
+    <div class="card-header">
+        <h3>Portfolio Holdings</h3>
+        <button class="btn-primary btn-sm" onclick="openModal('addHoldingModal')">+ Add Holding</button>
+    </div>
+    
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Asset</th>
+                <th>Quantity</th>
+                <th>Avg. Price</th>
+                <th>Current Price</th>
+                <th>Current Value</th>
+                <th>Profit/Loss</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for holding in holdings %}
+            <tr>
+                <td><strong>{{ holding.get_asset_type_display }}</strong></td>
+                <td>{{ holding.quantity|floatformat:8 }} </td>
+                <td>${{ holding.average_price_usd|floatformat:2 }} </td>
+                <td>${{ current_prices|get_item:holding.asset_type|floatformat:2 }} </td>
+                <td>${{ holding.current_value_usd|floatformat:2 }} </td>
+                <td class="{% if holding.profit_loss_usd >= 0 %}positive{% else %}negative{% endif %}">
+                    {% if holding.profit_loss_usd >= 0 %}↑{% else %}↓{% endif %}
+                    ${{ holding.profit_loss_usd|floatformat:2 }}
+                 </td>
+             </tr>
+            {% empty %}
+             <tr>
+                <td colspan="6" style="text-align: center;">No holdings yet</td>
+             </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Cash Balances Card -->
+<div class="card">
+    <div class="card-header">
+        <h3>Cash Balances</h3>
+        <button class="btn-primary btn-sm" onclick="openModal('adjustBalanceModal')">Adjust Balance</button>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; text-align: center;">
+        <div>
+            <h4>Bitcoin (BTC)</h4>
+            <p style="font-size: 24px; font-weight: bold;">{{ cash_btc|floatformat:8 }}</p>
+        </div>
+        <div>
+            <h4>Ethereum (ETH)</h4>
+            <p style="font-size: 24px; font-weight: bold;">{{ cash_eth|floatformat:8 }}</p>
+        </div>
+        <div>
+            <h4>USDT</h4>
+            <p style="font-size: 24px; font-weight: bold;">${{ cash_usdt|floatformat:2 }}</p>
+        </div>
+    </div>
+</div>
+
+<!-- Order History Card -->
+<div class="card">
+    <div class="card-header">
+        <h3>Order History</h3>
+    </div>
+    <table class="data-table">
+        <thead>
+             <tr>
+                <th>ID</th>
+                <th>Asset</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Created</th>
+             </tr>
+        </thead>
+        <tbody>
+            {% for order in orders %}
+             <tr>
+                <td>#{{ order.id }}</td>
+                <td>{{ order.asset_type }}</td>
+                <td>${{ order.amount_usd|floatformat:2 }}</td>
+                <td><span class="badge badge-info">{{ order.status }}</span></td>
+                <td>{{ order.created_at|date:"Y-m-d H:i" }}</td>
+             </tr>
+            {% empty %}
+             <tr>
+                <td colspan="5" style="text-align: center;">No orders yet</td>
+             </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Add Holding Modal -->
+<div id="addHoldingModal" class="modal">
+    <div class="modal-content" style="max-width: 500px;">
+        <div class="modal-header">
+            <h3>Add Holding</h3>
+            <button class="close-modal" onclick="closeModal('addHoldingModal')">&times;</button>
+        </div>
+        <form method="post" action="{% url 'admin_tools:add_holding' user_obj.id %}">
+            {% csrf_token %}
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Asset Type</label>
+                    <select name="asset_type" required>
+                        <option value="BTC">Bitcoin (BTC)</option>
+                        <option value="GOLD">Gold</option>
+                        <option value="TSLA">Tesla (TSLA)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Quantity</label>
+                    <input type="number" name="quantity" step="0.00000001" required placeholder="e.g., 0.001">
+                </div>
+                <div class="form-group">
+                    <label>Purchase Price (USD per unit)</label>
+                    <input type="number" name="price_usd" step="0.01" required placeholder="e.g., 50000">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-secondary" onclick="closeModal('addHoldingModal')">Cancel</button>
+                <button type="submit" class="btn-primary">Add Holding</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Adjust Balance Modal -->
+<div id="adjustBalanceModal" class="modal">
+    <div class="modal-content" style="max-width: 500px;">
+        <div class="modal-header">
+            <h3>Adjust Cash Balance</h3>
+            <button class="close-modal" onclick="closeModal('adjustBalanceModal')">&times;</button>
+        </div>
+        <form method="post" action="{% url 'admin_tools:adjust_balance' user_obj.id %}">
+            {% csrf_token %}
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Currency</label>
+                    <select name="currency" required>
+                        <option value="BTC">Bitcoin (BTC)</option>
+                        <option value="ETH">Ethereum (ETH)</option>
+                        <option value="USDT">USDT</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Amount (positive to add, negative to subtract)</label>
+                    <input type="number" name="amount" step="0.00000001" required placeholder="e.g., 0.01 or -0.005">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-secondary" onclick="closeModal('adjustBalanceModal')">Cancel</button>
+                <button type="submit" class="btn-primary">Adjust Balance</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    .positive { color: var(--secondary-color); }
+    .negative { color: var(--alert-color); }
+</style>
+{% endblock %}

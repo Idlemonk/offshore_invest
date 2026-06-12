@@ -5,7 +5,7 @@ from django.db import models
 from django.contrib.auth.models import User
 from django.utils import timezone
 from datetime import timedelta
-from accounts.constants.investment_product import ORDER_EXPIRY_HOURS
+from accounts.constants.investment_products import ORDER_EXPIRY_HOURS
 
 class InvestmentOrder(models.Model):
     """

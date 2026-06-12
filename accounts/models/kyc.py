@@ -59,11 +59,19 @@ class KYC(models.Model):
                 if self.expires_at and self.expires_at < timezone.now():
                         return True
                 return False
+        
         def calculate_expiry_date(self):
                 """Calculate expiry date (2 years from verification)"""
                 if self.verified_at:
                         return self.verified_at + timedelta(days=730) #2 years
                 return None
+        
+        def are_documents_complete(self):
+                """Check if user has uploaded both required documents"""
+                has_identity = self.documents.filter(document_type__in=['DRIVERS_LICENSE', 'PASSPORT', 'NATIONAL_ID']).exists()
+                has_selfie = self.documents.filter(document_type='SELFIE').exists()
+                return has_identity and has_selfie
+        
         def mark_verified(self, admin_user):
                 """Mark KYC as verified"""
                 self.status = "VERIFIED"
@@ -147,6 +155,7 @@ class KYCDocument(models.Model):
 
         def __str__(self):
                 return f"{self.kyc.user.username} - {self.document_type} - {self.status}"
+        
         def approve(self):
                 """ Approve this document """
                 self.status = 'APPROVED'
@@ -191,5 +200,3 @@ class KYCFailedAttempt(models.Model):
 
         def __str__(self):
                 return f"{self.user.username} - {self.document_type} - {self.attempted_at.strftime('%y-%m-%d')}"
-        
-

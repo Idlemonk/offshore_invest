@@ -1,0 +1,420 @@
+{% extends 'accounts/base.html' %}
+{% load static %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-grid">
+        <!-- Sidebar -->
+        <aside class="dashboard-sidebar">
+            <nav class="sidebar-nav">
+                <a href="{% url 'accounts:dashboard' %}" class="sidebar-item active">
+                    <i class="fas fa-tachometer-alt"></i> Overview
+                </a>
+                <a href="{% url 'accounts:buy' %}" class="sidebar-item">
+                    <i class="fas fa-shopping-cart"></i> Buy Investments
+                </a>
+                <a href="{% url 'accounts:order_list' %}" class="sidebar-item">
+                    <i class="fas fa-box"></i> My Orders
+                </a>
+                <a href="{% url 'accounts:kyc_status' %}" class="sidebar-item">
+                    <i class="fas fa-id-card"></i> KYC Status
+                    {% if kyc_status != 'VERIFIED' %}
+                    <span class="badge-warning" style="margin-left: auto; font-size: 10px;">Pending</span>
+                    {% endif %}
+                </a>
+                <a href="#" class="sidebar-item" onclick="showComingSoon('portfolio')">
+                    <i class="fas fa-chart-pie"></i> Portfolio
+                    <span class="coming-soon-badge">Soon</span>
+                </a>
+                <a href="#" class="sidebar-item" onclick="showComingSoon('swap')">
+                    <i class="fas fa-exchange-alt"></i> Swap
+                    <span class="coming-soon-badge">Soon</span>
+                </a>
+                <a href="#" class="sidebar-item" onclick="showComingSoon('withdraw')">
+                    <i class="fas fa-money-bill-wave"></i> Withdraw
+                    <span class="coming-soon-badge">Soon</span>
+                </a>
+                <a href="#" class="sidebar-item" onclick="showComingSoon('card')">
+                    <i class="fas fa-credit-card"></i> ATM Card
+                    <span class="coming-soon-badge">Soon</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="dashboard-main">
+            <!-- Top Bar -->
+            <div class="dashboard-topbar">
+                <div class="topbar-title">
+                    <h1>Welcome back, {{ user.first_name|default:user.username }}</h1>
+                    <p>Here's your investment overview</p>
+                </div>
+                <div class="topbar-actions">
+                    <div class="notification-bell" onclick="showComingSoon('notifications')">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-dot"></span>
+                    </div>
+                    <div class="user-profile" onclick="showComingSoon('profile-menu')">
+                        <div class="user-avatar">
+                            {{ user.username|make_list|first|upper }}
+                        </div>
+                        <span class="user-name">{{ user.username }}</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KYC Banner -->
+            {% if kyc_status != 'VERIFIED' %}
+            <div class="kyc-banner" style="background: rgba(255, 209, 0, 0.1); border-left: 4px solid var(--accent-primary-light); padding: 16px 20px; border-radius: 12px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <strong>⚠️ KYC Verification Required</strong>
+                    <p style="margin: 4px 0 0; font-size: 14px; color: var(--text-secondary-light);">
+                        Complete your identity verification to unlock all features.
+                    </p>
+                </div>
+                <a href="{% url 'accounts:kyc_wizard' %}" class="btn-primary btn-sm">Verify Now →</a>
+            </div>
+            {% endif %}
+
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-card-header">
+                        <span>Total Portfolio Value</span>
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="stat-card-value" id="totalValue">${{ total_value|floatformat:2 }}</div>
+                    <div class="stat-card-change {% if total_profit_loss >= 0 %}positive{% else %}negative{% endif %}" id="totalChange">
+                        {% if total_profit_loss >= 0 %}↑{% else %}↓{% endif %}
+                        ${{ total_profit_loss|floatformat:2 }} ({{ total_profit_loss_pct|floatformat:2 }}%)
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-card-header">
+                        <span>Bitcoin</span>
+                        <i class="fab fa-bitcoin"></i>
+                    </div>
+                    <div class="stat-card-value">${{ current_prices.BTC|floatformat:2 }}</div>
+                    <div class="stat-card-change positive" id="btcChange">
+                        Live Price
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-card-header">
+                        <span>Gold (per oz)</span>
+                        <i class="fas fa-coins"></i>
+                    </div>
+                    <div class="stat-card-value">${{ current_prices.GOLD|floatformat:2 }}</div>
+                    <div class="stat-card-change positive" id="goldChange">
+                        Live Price
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-card-header">
+                        <span>Tesla (TSLA)</span>
+                        <i class="fab fa-tesla"></i>
+                    </div>
+                    <div class="stat-card-value">${{ current_prices.TSLA|floatformat:2 }}</div>
+                    <div class="stat-card-change positive" id="tslaChange">
+                        Live Price
+                    </div>
+                    <a href="{% url 'accounts:buy' %}" class="btn-primary" style="display: inline-block; margin-top: 16px; text-align: center;">
+                        + Buy Now
+                    </a>
+                </div>
+            </div>
+
+            <!-- Charts -->
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <div class="chart-title">Portfolio Performance (30 days)</div>
+                    <div class="chart-container">
+                        <canvas id="portfolioChart" height="250"></canvas>
+                    </div>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-title">Asset Allocation</div>
+                    <div class="chart-container">
+                        <canvas id="allocationChart" height="250"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Holdings Table -->
+            <div class="holdings-section">
+                <div class="section-header">
+                    <h3>Your Holdings</h3>
+                    <a href="{% url 'accounts:buy' %}" class="btn-primary">+ Add Investment</a>
+                </div>
+                
+                {% if holdings %}
+                <table class="holdings-table">
+                    <thead>
+                        <tr>
+                            <th>Asset</th>
+                            <th>Quantity</th>
+                            <th>Avg. Price</th>
+                            <th>Current Price</th>
+                            <th>Current Value</th>
+                            <th>Profit/Loss</th>
+                            <th>Return</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for holding in holdings %}
+                        <tr class="holding-row" data-asset="{{ holding.asset_type }}">
+                            <td><strong>{{ holding.asset }}</strong></td>
+                            <td>{{ holding.quantity|floatformat:8 }}</td>
+                            <td>${{ holding.avg_price|floatformat:2 }}</td>
+                            <td class="current-price">${{ holding.current_price|floatformat:2 }}</td>
+                            <td>${{ holding.current_value|floatformat:2 }}</td>
+                            <td class="pl-value {% if holding.profit_loss >= 0 %}positive{% else %}negative{% endif %}">
+                                {% if holding.profit_loss >= 0 %}↑{% else %}↓{% endif %}
+                                ${{ holding.profit_loss|floatformat:2 }}
+                            </td>
+                            <td class="pl-pct {% if holding.profit_loss_pct >= 0 %}positive{% else %}negative{% endif %}">
+                                {% if holding.profit_loss_pct >= 0 %}↑{% else %}↓{% endif %}
+                                {{ holding.profit_loss_pct|floatformat:2 }}%
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <div style="padding: 60px; text-align: center;">
+                    <i class="fas fa-chart-line" style="font-size: 48px; color: var(--text-secondary-light); margin-bottom: 16px; display: block;"></i>
+                    <h3>No investments yet</h3>
+                    <p style="color: var(--text-secondary-light); margin-bottom: 20px;">Start your investment journey today</p>
+                    <a href="{% url 'accounts:buy' %}" class="btn-primary">Buy Your First Investment</a>
+                </div>
+                {% endif %}
+            </div>
+        </main>
+    </div>
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+    /* Flash animations for price updates */
+    @keyframes flashPositive {
+        0% { background-color: rgba(16, 185, 129, 0); }
+        50% { background-color: rgba(16, 185, 129, 0.3); }
+        100% { background-color: rgba(16, 185, 129, 0); }
+    }
+    
+    @keyframes flashNegative {
+        0% { background-color: rgba(239, 68, 68, 0); }
+        50% { background-color: rgba(239, 68, 68, 0.3); }
+        100% { background-color: rgba(239, 68, 68, 0); }
+    }
+    
+    .flash-positive {
+        animation: flashPositive 0.6s ease-in-out;
+    }
+    
+    .flash-negative {
+        animation: flashNegative 0.6s ease-in-out;
+    }
+    
+    /* Toast notification for "Coming Soon" */
+    .toast-notification {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        background-color: #2c3e50;
+        color: white;
+        padding: 12px 20px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        z-index: 1000;
+        animation: slideIn 0.3s ease-out;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    
+    @keyframes slideIn {
+        from {
+            transform: translateX(100%);
+            opacity: 0;
+        }
+        to {
+            transform: translateX(0);
+            opacity: 1;
+        }
+    }
+</style>
+
+<script>
+    // Portfolio Performance Chart
+    const portfolioCtx = document.getElementById('portfolioChart').getContext('2d');
+    const priceHistory = {{ price_history|safe }};
+    
+    // Prepare data for chart
+    const dates = priceHistory.BTC?.map(p => p.date) || [];
+    const btcPrices = priceHistory.BTC?.map(p => p.price) || [];
+    const goldPrices = priceHistory.GOLD?.map(p => p.price) || [];
+    const tslaPrices = priceHistory.TSLA?.map(p => p.price) || [];
+    
+    new Chart(portfolioCtx, {
+        type: 'line',
+        data: {
+            labels: dates,
+            datasets: [
+                {
+                    label: 'Bitcoin (BTC)',
+                    data: btcPrices,
+                    borderColor: '#FFD100',
+                    backgroundColor: 'rgba(255, 209, 0, 0.05)',
+                    borderWidth: 2,
+                    tension: 0.3,
+                    fill: true
+                },
+                {
+                    label: 'Gold',
+                    data: goldPrices,
+                    borderColor: '#10b981',
+                    backgroundColor: 'transparent',
+                    borderWidth: 2,
+                    tension: 0.3,
+                    fill: false
+                },
+                {
+                    label: 'Tesla (TSLA)',
+                    data: tslaPrices,
+                    borderColor: '#ef4444',
+                    backgroundColor: 'transparent',
+                    borderWidth: 2,
+                    tension: 0.3,
+                    fill: false
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: {
+                    position: 'top',
+                    labels: {
+                        color: getComputedStyle(document.documentElement).getPropertyValue('--text-primary-light').trim() || '#333'
+                    }
+                },
+                tooltip: {
+                    mode: 'index',
+                    intersect: false
+                }
+            },
+            scales: {
+                x: {
+                    grid: {
+                        color: getComputedStyle(document.documentElement).getPropertyValue('--border-color-light').trim() || '#e5e7eb'
+                    },
+                    ticks: {
+                        color: getComputedStyle(document.documentElement).getPropertyValue('--text-secondary-light').trim() || '#6b7280'
+                    }
+                },
+                y: {
+                    grid: {
+                        color: getComputedStyle(document.documentElement).getPropertyValue('--border-color-light').trim() || '#e5e7eb'
+                    },
+                    ticks: {
+                        color: getComputedStyle(document.documentElement).getPropertyValue('--text-secondary-light').trim() || '#6b7280',
+                        callback: function(value) {
+                            return '$' + value.toLocaleString();
+                        }
+                    }
+                }
+            }
+        }
+    });
+    
+    // Asset Allocation Chart
+    const allocationCtx = document.getElementById('allocationChart').getContext('2d');
+    new Chart(allocationCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Bitcoin', 'Gold', 'Tesla', 'Cash'],
+            datasets: [{
+                data: [40, 25, 20, 15],
+                backgroundColor: ['#FFD100', '#10b981', '#ef4444', '#666666'],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        color: getComputedStyle(document.documentElement).getPropertyValue('--text-primary-light').trim() || '#333'
+                    }
+                }
+            }
+        }
+    });
+    
+    // Real-time price updates (every 30 seconds)
+    function refreshPrices() {
+        fetch('{% url "accounts:portfolio_api" %}')
+            .then(response => response.json())
+            .then(data => {
+                // Animate value changes with flash
+                const totalValueEl = document.getElementById('totalValue');
+                if (totalValueEl && data.total_value) {
+                    const oldValue = parseFloat(totalValueEl.innerText.replace('$', '').replace(/,/g, ''));
+                    const newValue = data.total_value;
+                    
+                    if (newValue > oldValue) {
+                        totalValueEl.classList.add('flash-positive');
+                    } else if (newValue < oldValue) {
+                        totalValueEl.classList.add('flash-negative');
+                    }
+                    
+                    totalValueEl.innerText = '$' + newValue.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+                    
+                    setTimeout(() => {
+                        totalValueEl.classList.remove('flash-positive', 'flash-negative');
+                    }, 600);
+                }
+                
+                // Update current prices in table
+                if (data.current_prices) {
+                    document.querySelectorAll('.holding-row').forEach(row => {
+                        const asset = row.dataset.asset;
+                        const priceCell = row.querySelector('.current-price');
+                        
+                        if (data.current_prices[asset] && priceCell) {
+                            priceCell.innerText = '$' + data.current_prices[asset].toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+                        }
+                    });
+                }
+            })
+            .catch(err => console.log('Price refresh failed:', err));
+    }
+    
+    // Refresh prices every 30 seconds
+    setInterval(refreshPrices, 30000);
+    
+    // Coming Soon Function
+    function showComingSoon(feature) {
+        const toast = document.createElement('div');
+        toast.className = 'toast-notification';
+        toast.innerHTML = `
+            <i class="fas fa-clock"></i>
+            <span>${feature.replace(/-/g, ' ')} feature is coming soon!</span>
+        `;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 3000);
+    }
+</script>
+{% endblock %}

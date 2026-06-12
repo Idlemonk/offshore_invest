@@ -1,0 +1,184 @@
+<!-- Floating Report Button -->
+<style>
+        .report-button {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 1000;
+        }
+        
+        .report-button .btn-report {
+            background: var(--accent-primary-light);
+            color: #000;
+            border: none;
+            border-radius: 40px;
+            padding: 12px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .report-button .btn-report:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+        }
+        
+        .report-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1001;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .report-modal.active {
+            display: flex;
+        }
+        
+        .report-modal-content {
+            background: var(--bg-card-light);
+            border-radius: 16px;
+            max-width: 500px;
+            width: 90%;
+            border: 1px solid var(--border-color-light);
+        }
+        
+        .report-modal-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border-color-light);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .report-modal-body {
+            padding: 20px;
+        }
+        
+        .report-modal-footer {
+            padding: 20px;
+            border-top: 1px solid var(--border-color-light);
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+        
+        .report-textarea {
+            width: 100%;
+            min-height: 120px;
+            padding: 12px;
+            background: var(--bg-secondary-light);
+            border: 1px solid var(--border-color-light);
+            border-radius: 8px;
+            color: var(--text-primary-light);
+            font-family: inherit;
+            resize: vertical;
+        }
+    </style>
+    
+    <div class="report-button">
+        <button class="btn-report" onclick="openReportModal()">
+            <i class="fas fa-bug"></i> Report an Issue
+        </button>
+    </div>
+    
+    <div id="reportModal" class="report-modal">
+        <div class="report-modal-content">
+            <div class="report-modal-header">
+                <h3>Report an Issue</h3>
+                <button class="close-modal" onclick="closeReportModal()" style="background: none; border: none; font-size: 24px; cursor: pointer;">&times;</button>
+            </div>
+            <div class="report-modal-body">
+                <p style="margin-bottom: 16px; color: var(--text-secondary-light);">Describe what happened or what you expected to see:</p>
+                <textarea id="feedbackMessage" class="report-textarea" placeholder="Example: The chart on the dashboard isn't loading..."></textarea>
+                <div style="margin-top: 16px;">
+                    <label style="display: block; margin-bottom: 8px;">Screenshot (optional, max 4MB)</label>
+                    <input type="file" id="feedbackScreenshot" accept="image/jpeg,image/png,image/jpg">
+                </div>
+            </div>
+            <div class="report-modal-footer">
+                <button class="btn-secondary" onclick="closeReportModal()">Cancel</button>
+                <button class="btn-primary" onclick="submitFeedback()">Submit</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function openReportModal() {
+            document.getElementById('reportModal').classList.add('active');
+        }
+        
+        function closeReportModal() {
+            document.getElementById('reportModal').classList.remove('active');
+            document.getElementById('feedbackMessage').value = '';
+            document.getElementById('feedbackScreenshot').value = '';
+        }
+        
+        function submitFeedback() {
+            const message = document.getElementById('feedbackMessage').value.trim();
+            if (!message) {
+                alert('Please describe the issue before submitting.');
+                return;
+            }
+            
+            const formData = new FormData();
+            formData.append('message', message);
+            formData.append('page_url', window.location.pathname);
+            formData.append('browser_info', navigator.userAgent);
+            
+            const screenshot = document.getElementById('feedbackScreenshot').files[0];
+            if (screenshot) {
+                if (screenshot.size > 4 * 1024 * 1024) {
+                    alert('Screenshot too large (max 4MB).');
+                    return;
+                }
+                formData.append('screenshot', screenshot);
+            }
+            
+            fetch('{% url "accounts:submit_feedback" %}', {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-CSRFToken': getCookie('csrftoken')
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Thank you for your feedback! We will review it shortly.');
+                    closeReportModal();
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            })
+            .catch(error => {
+                alert('Failed to submit feedback. Please try again.');
+            });
+        }
+        
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+    </script>
+    

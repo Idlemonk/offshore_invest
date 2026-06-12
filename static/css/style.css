@@ -692,3 +692,396 @@ body {
 .mb-3 { margin-bottom: 1.5rem; }
 .mb-4 { margin-bottom: 2rem; }
 
+/* ============================================
+   PHASE 4 - USER DASHBOARD STYLES
+   Light Mode (Primary) + Dark Mode Support
+   ============================================ */
+
+/* Light Mode Variables (Default) */
+:root {
+    --bg-primary-light: #FFFFFF;
+    --bg-secondary-light: #F5F5F5;
+    --bg-card-light: #FFFFFF;
+    --text-primary-light: #000000;
+    --text-secondary-light: #666666;
+    --border-color-light: #E5E5E5;
+    --accent-primary-light: #FFD100;
+    --accent-hover-light: #FFB800;
+    
+    /* Shadows - subtle only */
+    --shadow-sm-light: 0 1px 2px rgba(0, 0, 0, 0.03);
+    --shadow-md-light: 0 2px 8px rgba(0, 0, 0, 0.04);
+    --shadow-lg-light: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+/* Dark Mode Variables */
+[color-mode="dark"] {
+    --bg-primary-light: #0B0B0B;
+    --bg-secondary-light: #1A1A1A;
+    --bg-card-light: #121212;
+    --text-primary-light: #FFFFFF;
+    --text-secondary-light: #A0A0A0;
+    --border-color-light: #1F1F1F;
+    --accent-primary-light: #FFD100;
+    --accent-hover-light: #FFB800;
+}
+
+/* Dashboard Layout */
+.dashboard-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 24px 32px;
+}
+
+/* Dashboard Grid - 8px spacing system */
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 32px;
+    min-height: calc(100vh - 80px);
+}
+
+/* ============================================
+   SIDEBAR
+   ============================================ */
+.dashboard-sidebar {
+    background: var(--bg-card-light);
+    border-radius: 16px;
+    padding: 24px 16px;
+    height: fit-content;
+    position: sticky;
+    top: 24px;
+    border: 1px solid var(--border-color-light);
+}
+
+.sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.sidebar-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    color: var(--text-secondary-light);
+    text-decoration: none;
+    border-radius: 12px;
+    transition: all 200ms ease;
+    font-weight: 500;
+}
+
+.sidebar-item i {
+    width: 20px;
+    font-size: 18px;
+}
+
+.sidebar-item:hover {
+    background: rgba(255, 209, 0, 0.08);
+    color: var(--accent-primary-light);
+}
+
+.sidebar-item.active {
+    background: rgba(255, 209, 0, 0.12);
+    color: var(--accent-primary-light);
+    border-left: 3px solid var(--accent-primary-light);
+}
+
+/* ============================================
+   TOP BAR
+   ============================================ */
+.dashboard-topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--border-color-light);
+    margin-bottom: 24px;
+}
+
+.topbar-title h1 {
+    font-size: 28px;
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+.topbar-title p {
+    color: var(--text-secondary-light);
+    font-size: 14px;
+}
+
+.topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.notification-bell {
+    position: relative;
+    cursor: pointer;
+    padding: 8px;
+    border-radius: 50%;
+    transition: background 200ms;
+}
+
+.notification-bell:hover {
+    background: rgba(0, 0, 0, 0.05);
+}
+
+.notification-dot {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 8px;
+    height: 8px;
+    background: var(--accent-primary-light);
+    border-radius: 50%;
+}
+
+.user-profile {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    padding: 6px 12px;
+    border-radius: 40px;
+    transition: background 200ms;
+}
+
+.user-profile:hover {
+    background: rgba(0, 0, 0, 0.05);
+}
+
+.user-avatar {
+    width: 36px;
+    height: 36px;
+    background: var(--accent-primary-light);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #000;
+    font-weight: 600;
+}
+
+.user-name {
+    font-weight: 500;
+}
+
+/* ============================================
+   STATS CARDS
+   ============================================ */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    margin-bottom: 32px;
+}
+
+.stat-card {
+    background: var(--bg-card-light);
+    border-radius: 16px;
+    padding: 20px;
+    border: 1px solid var(--border-color-light);
+    transition: all 200ms ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg-light);
+}
+
+.stat-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    color: var(--text-secondary-light);
+    font-size: 14px;
+}
+
+.stat-card-value {
+    font-size: 32px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.stat-card-change {
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.stat-card-change.positive {
+    color: #10b981;
+}
+
+.stat-card-change.negative {
+    color: #ef4444;
+}
+
+/* Gradient for CTA buttons only */
+.stat-card .btn-primary {
+    background: linear-gradient(135deg, #FFD100 0%, #FFB800 100%);
+    border: none;
+    color: #000;
+    font-weight: 600;
+}
+
+/* ============================================
+   CHARTS SECTION
+   ============================================ */
+.charts-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-bottom: 32px;
+}
+
+.chart-card {
+    background: var(--bg-card-light);
+    border-radius: 16px;
+    padding: 20px;
+    border: 1px solid var(--border-color-light);
+}
+
+.chart-title {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 16px;
+}
+
+.chart-container {
+    height: 300px;
+    position: relative;
+}
+
+/* ============================================
+   HOLDINGS TABLE
+   ============================================ */
+.holdings-section {
+    background: var(--bg-card-light);
+    border-radius: 16px;
+    border: 1px solid var(--border-color-light);
+    overflow: hidden;
+    margin-bottom: 32px;
+}
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border-color-light);
+}
+
+.section-header h3 {
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.holdings-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.holdings-table th {
+    text-align: left;
+    padding: 16px 24px;
+    background: var(--bg-secondary-light);
+    color: var(--text-secondary-light);
+    font-weight: 500;
+    font-size: 13px;
+    border-bottom: 1px solid var(--border-color-light);
+}
+
+.holdings-table td {
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border-color-light);
+    font-weight: 500;
+}
+
+.holdings-table tr:hover {
+    background: rgba(0, 0, 0, 0.02);
+}
+
+[color-mode="dark"] .holdings-table tr:hover {
+    background: rgba(255, 255, 255, 0.02);
+}
+
+/* Flash animations for data updates */
+@keyframes flash-green {
+    0% { background-color: transparent; }
+    50% { background-color: rgba(16, 185, 129, 0.2); }
+    100% { background-color: transparent; }
+}
+
+@keyframes flash-red {
+    0% { background-color: transparent; }
+    50% { background-color: rgba(239, 68, 68, 0.2); }
+    100% { background-color: transparent; }
+}
+
+.flash-positive {
+    animation: flash-green 0.6s ease;
+}
+
+.flash-negative {
+    animation: flash-red 0.6s ease;
+}
+
+/* Button press effect */
+.btn-primary:active,
+.btn-secondary:active {
+    transform: scale(0.97);
+}
+
+/* Coming Soon Badge */
+.coming-soon-badge {
+    display: inline-block;
+    background: rgba(102, 102, 102, 0.15);
+    color: var(--text-secondary-light);
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 20px;
+    margin-left: 8px;
+    font-weight: 400;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .dashboard-sidebar {
+        position: static;
+        margin-bottom: 24px;
+    }
+    
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .charts-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 640px) {
+    .dashboard-container {
+        padding: 16px;
+    }
+    
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .holdings-table {
+        display: block;
+        overflow-x: auto;
+    }
+}
+

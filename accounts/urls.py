@@ -3,7 +3,7 @@ from django.urls import path
 from django.contrib.auth import views as auth_views
 from accounts.views import (
     homepage, signup, login_view, logout_view,
-    kyc_wizard, kyc_status, kyc_retry
+    kyc_wizard, kyc_status, kyc_retry, dashboard_views, buy_views, profile_views, order_views, learn_views, feedback_views
 )
 #from accounts import admin_tools
 
@@ -52,7 +52,32 @@ urlpatterns = [
 
     path('admin/schema/', schema_viewer, name = 'schema_viwer'),
     path('admin/schema/migrations/', check_migrations, name='migrations_check'),
+
+
+    # Add these URL patterns
+    path('dashboard/', dashboard_views.dashboard, name='dashboard'),
+    path('dashboard/api/', dashboard_views.portfolio_data_api, name='portfolio_api'),
+    path('buy/', buy_views.buy_page, name='buy'),
+    path('buy/<str:product_type>/', buy_views.create_order, name='create_order'),
+    path('order/<int:order_id>/proof/', buy_views.submit_payment_proof, name='submit_payment_proof'),
+
+    # Buy & Orders
+    path('buy/', buy_views.buy_page, name='buy'),
+    path('buy/<str:product_type>/', buy_views.create_order, name='create_order'),
+    path('order/<int:order_id>/instructions/', buy_views.payment_instructions, name='payment_instructions'),
+    path('order/<int:order_id>/proof/', buy_views.submit_payment_proof, name='submit_payment_proof'),
+    path('orders/', order_views.order_list, name='order_list'),
+
+    # Learn Feature
+    path('learn/bitcoin/', learn_views.learn_bitcoin, name='learn_bitcoin'),
+    path('learn/gold/', learn_views.learn_gold, name='learn_gold'),
+    path('learn/tesla/', learn_views.learn_tesla, name='learn_tesla'),
+
+
+    # Feedback 
+    path('submit-feedback/', feedback_views.submit_feedback, name='submit_feedback'),
          ]
+
 
 
     

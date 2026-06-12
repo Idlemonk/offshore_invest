@@ -1,0 +1,85 @@
+{% extends 'admin/base_admin.html' %}
+
+{% block title %}User Management{% endblock %}
+{% block page_title %}User Management{% endblock %}
+{% block page_subtitle %}Manage platform users{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h3>All Users</h3>
+        <form method="get" style="display: flex; gap: 10px;">
+            <input type="text" name="search" placeholder="Search by username or email..." value="{{ search_query }}" style="padding: 8px 12px; width: 250px;">
+            <button type="submit" class="btn-primary">Search</button>
+            {% if search_query %}
+                <a href="{% url 'admin_tools:user_list' %}" class="btn-secondary">Clear</a>
+            {% endif %}
+        </form>
+    </div>
+    
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Username</th>
+                <th>Email</th>
+                <th>Joined</th>
+                <th>Last Login</th>
+                <th>KYC Status</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for user_obj in page_obj %}
+            <tr>
+                <td><strong>{{ user_obj.username }}</strong></td>
+                <td>{{ user_obj.email }}</td>
+                <td>{{ user_obj.date_joined|date:"Y-m-d" }}</td>
+                <td>{{ user_obj.last_login|date:"Y-m-d"|default:"Never" }}</td>
+                <td>
+                    {% with kyc=user_obj.kyc %}
+                        {% if kyc.status == 'VERIFIED' %}
+                            <span class="badge badge-success">Verified</span>
+                        {% elif kyc.status == 'PENDING' %}
+                            <span class="badge badge-warning">Pending</span>
+                        {% else %}
+                            <span class="badge badge-neutral">Not Started</span>
+                        {% endif %}
+                    {% endwith %}
+                </td>
+                <td>
+                    {% if user_obj.is_active %}
+                        <span class="badge badge-success">Active</span>
+                    {% else %}
+                        <span class="badge badge-neutral">Frozen</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="{% url 'admin_tools:user_detail' user_obj.id %}" class="btn-primary btn-sm">View Details</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="7" style="text-align: center; padding: 60px;">
+                    <i class="fas fa-users" style="font-size: 48px; color: var(--neutral-color); margin-bottom: 16px; display: block;"></i>
+                    <h3>No users found</h3>
+                    <p style="color: var(--neutral-color);">Try a different search term.</p>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    
+    {% if page_obj.has_other_pages %}
+    <div class="pagination">
+        {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}">← Previous</a>
+        {% endif %}
+        <span class="current">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}">Next →</a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

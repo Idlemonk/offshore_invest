@@ -1,0 +1,119 @@
+{% extends 'admin/base_admin.html' %}
+
+{% block title %}Order Review{% endblock %}
+{% block page_title %}Investment Order Review{% endblock %}
+{% block page_subtitle %}Verify and complete investment orders{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="tabs">
+        <a href="?status=AWAITING_VERIFICATION" class="tab {% if status_filter == 'AWAITING_VERIFICATION' %}active{% endif %}">
+            Awaiting ({{ awaiting_count }})
+        </a>
+        <a href="?status=VERIFIED" class="tab {% if status_filter == 'VERIFIED' %}active{% endif %}">
+            Verified ({{ verified_count }})
+        </a>
+        <a href="?status=COMPLETED" class="tab {% if status_filter == 'COMPLETED' %}active{% endif %}">
+            Completed ({{ completed_count }})
+        </a>
+    </div>
+    
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Order ID</th>
+                <th>User</th>
+                <th>Asset</th>
+                <th>Amount (USD)</th>
+                <th>Payment Method</th>
+                <th>Crypto Expected</th>
+                <th>TXID</th>
+                <th>Submitted</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for order in page_obj %}
+            <tr>
+                <td>#{{ order.id }}</td>
+                <td><strong>{{ order.user.username }}</strong></td>
+                <td>{{ order.asset_type }}</td>
+                <td>${{ order.amount_usd|floatformat:2 }}</td>
+                <td>{{ order.payment_method }}</td>
+                <td>{{ order.crypto_amount_expected|floatformat:8 }}</td>
+                <td>
+                    {% if order.transaction_hash %}
+                        <code style="font-size: 11px;">{{ order.transaction_hash|slice:":15" }}...</code>
+                        <button class="btn-secondary btn-sm" onclick="copyToClipboard('{{ order.transaction_hash }}')">Copy</button>
+                    {% else %}
+                        <span class="badge badge-neutral">Pending</span>
+                    {% endif %}
+                </td>
+                <td>{{ order.created_at|date:"Y-m-d H:i" }}</td>
+                <td>
+                    {% if order.status == 'AWAITING_VERIFICATION' %}
+                        <form method="post" action="{% url 'admin_tools:order_verify' order.id %}" style="display: inline-block;">
+                            {% csrf_token %}
+                            <input type="hidden" name="crypto_received" value="{{ order.crypto_amount_expected }}">
+                            <input type="hidden" name="usd_received" value="{{ order.amount_usd }}">
+                            <button type="submit" class="btn-primary btn-sm">✅ Verify & Complete</button>
+                        </form>
+                        <button class="btn-danger btn-sm" onclick="showRejectForm({{ order.id }})">Reject</button>
+                        
+                        <div id="reject-form-{{ order.id }}" style="display: none; margin-top: 10px;">
+                            <form method="post" action="{% url 'admin_tools:order_reject' order.id %}">
+                                {% csrf_token %}
+                                <div class="form-group">
+                                    <input type="text" name="rejection_reason" placeholder="Reason for rejection" required style="width: 200px;">
+                                </div>
+                                <button type="submit" class="btn-danger btn-sm">Confirm</button>
+                                <button type="button" class="btn-secondary btn-sm" onclick="hideRejectForm({{ order.id }})">Cancel</button>
+                            </form>
+                        </div>
+                    {% elif order.status == 'VERIFIED' %}
+                        <span class="badge badge-info">Waiting for completion</span>
+                    {% elif order.status == 'COMPLETED' %}
+                        <span class="badge badge-success">Completed</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="9" style="text-align: center; padding: 60px;">
+                    <i class="fas fa-check-circle" style="font-size: 48px; color: var(--secondary-color); margin-bottom: 16px; display: block;"></i>
+                    <h3>No pending orders</h3>
+                    <p style="color: var(--neutral-color);">All orders have been processed.</p>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    
+    {% if page_obj.has_other_pages %}
+    <div class="pagination">
+        {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}{% if status_filter %}&status={{ status_filter }}{% endif %}">← Previous</a>
+        {% endif %}
+        <span class="current">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}{% if status_filter %}&status={{ status_filter }}{% endif %}">Next →</a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+
+<script>
+    function copyToClipboard(text) {
+        navigator.clipboard.writeText(text);
+        alert('TXID copied to clipboard');
+    }
+    
+    function showRejectForm(orderId) {
+        document.getElementById('reject-form-' + orderId).style.display = 'block';
+    }
+    
+    function hideRejectForm(orderId) {
+        document.getElementById('reject-form-' + orderId).style.display = 'none';
+    }
+</script>
+{% endblock %}

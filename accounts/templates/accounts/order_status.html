@@ -1,0 +1,91 @@
+{% extends 'accounts/base.html' %}
+{% load static %}
+
+{% block title %}Order Status{% endblock %}
+
+{% block content %}
+<div class="dashboard-container" style="max-width: 900px; margin: 0 auto;">
+    <h1>Your Orders</h1>
+    <p style="color: var(--text-secondary-light); margin-bottom: 32px;">Track your investment orders</p>
+    
+    {% if orders %}
+        {% for order in orders %}
+        <div class="order-card" style="background: var(--bg-card-light); border-radius: 16px; border: 1px solid var(--border-color-light); padding: 20px; margin-bottom: 20px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; margin-bottom: 16px;">
+                <div>
+                    <h3>Order #{{ order.id }}</h3>
+                    <p style="font-size: 14px; color: var(--text-secondary-light);">{{ order.created_at|date:"F j, Y, g:i a" }}</p>
+                </div>
+                <div>
+                    {% if order.status == 'COMPLETED' %}
+                        <span class="badge badge-success">Completed</span>
+                    {% elif order.status == 'VERIFIED' %}
+                        <span class="badge badge-info">Verified</span>
+                    {% elif order.status == 'AWAITING_VERIFICATION' %}
+                        <span class="badge badge-warning">Awaiting Verification</span>
+                    {% elif order.status == 'PENDING' %}
+                        <span class="badge badge-warning">Pending Payment</span>
+                    {% elif order.status == 'REJECTED' %}
+                        <span class="badge badge-danger">Rejected</span>
+                    {% elif order.status == 'EXPIRED' %}
+                        <span class="badge badge-neutral">Expired</span>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 16px;">
+                <div>
+                    <small style="color: var(--text-secondary-light);">Asset</small>
+                    <p><strong>{{ order.asset_type }}</strong></p>
+                </div>
+                <div>
+                    <small style="color: var(--text-secondary-light);">Amount</small>
+                    <p><strong>${{ order.amount_usd|floatformat:2 }}</strong></p>
+                </div>
+                <div>
+                    <small style="color: var(--text-secondary-light);">Payment Method</small>
+                    <p><strong>{{ order.payment_method }}</strong></p>
+                </div>
+                <div>
+                    <small style="color: var(--text-secondary-light);">Crypto to Send</small>
+                    <p><strong>{{ order.crypto_amount_expected|floatformat:8 }}</strong></p>
+                </div>
+            </div>
+            
+            {% if order.transaction_hash %}
+            <div style="background: var(--bg-secondary-light); border-radius: 8px; padding: 12px; margin-top: 12px;">
+                <small style="color: var(--text-secondary-light);">Transaction Hash:</small>
+                <code style="word-break: break-all;">{{ order.transaction_hash }}</code>
+            </div>
+            {% endif %}
+            
+            <div style="margin-top: 16px;">
+                {% if order.status == 'PENDING' %}
+                    <a href="{% url 'accounts:payment_instructions' order.id %}" class="btn-primary btn-sm">Complete Payment</a>
+                {% elif order.status == 'REJECTED' %}
+                    <a href="{% url 'accounts:buy' %}" class="btn-primary btn-sm">Try Again</a>
+                {% endif %}
+                {% if order.status == 'EXPIRED' %}
+                    <a href="{% url 'accounts:buy' %}" class="btn-primary btn-sm">Create New Order</a>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div style="text-align: center; padding: 60px; background: var(--bg-card-light); border-radius: 16px;">
+            <i class="fas fa-shopping-cart" style="font-size: 48px; color: var(--text-secondary-light); margin-bottom: 16px; display: block;"></i>
+            <h3>No orders yet</h3>
+            <p style="color: var(--text-secondary-light); margin-bottom: 20px;">Start your investment journey today</p>
+            <a href="{% url 'accounts:buy' %}" class="btn-primary">Buy Your First Investment</a>
+        </div>
+    {% endif %}
+</div>
+
+<style>
+    .badge-success { background: rgba(93, 174, 135, 0.15); color: #5dae87; padding: 4px 12px; border-radius: 20px; font-size: 12px; }
+    .badge-warning { background: rgba(217, 119, 89, 0.15); color: #d97759; padding: 4px 12px; border-radius: 20px; font-size: 12px; }
+    .badge-info { background: rgba(74, 144, 217, 0.15); color: #4a90d9; padding: 4px 12px; border-radius: 20px; font-size: 12px; }
+    .badge-neutral { background: rgba(156, 163, 175, 0.15); color: #9ca3af; padding: 4px 12px; border-radius: 20px; font-size: 12px; }
+    .badge-danger { background: rgba(239, 68, 68, 0.15); color: #ef4444; padding: 4px 12px; border-radius: 20px; font-size: 12px; }
+</style>
+{% endblock %}

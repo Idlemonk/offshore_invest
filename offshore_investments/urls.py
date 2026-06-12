@@ -22,7 +22,6 @@ from django.conf.urls.static import static
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', include('accounts.urls')),
-    path('', include('accounts.admin_tools.urls')),
     path('admin-login/', include('accounts.admin_tools.urls')),
 ]
 

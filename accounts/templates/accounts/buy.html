@@ -1,0 +1,176 @@
+{% extends 'accounts/base.html' %}
+{% load static %}
+
+{% block title %}Buy Investments{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-grid">
+        <!-- Sidebar -->
+        <aside class="dashboard-sidebar">
+            <nav class="sidebar-nav">
+                <a href="{% url 'accounts:dashboard' %}" class="sidebar-item">
+                    <i class="fas fa-tachometer-alt"></i> Overview
+                </a>
+                <a href="{% url 'accounts:buy' %}" class="sidebar-item active">
+                    <i class="fas fa-shopping-cart"></i> Buy
+                </a>
+                <a href="#" class="sidebar-item" onclick="showComingSoon('portfolio')">
+                    <i class="fas fa-chart-pie"></i> Portfolio
+                    <span class="coming-soon-badge">Soon</span>
+                </a>
+                <a href="#" class="sidebar-item" onclick="showComingSoon('transactions')">
+                    <i class="fas fa-history"></i> Transactions
+                    <span class="coming-soon-badge">Soon</span>
+                </a>
+                <a href="#" class="sidebar-item" onclick="showComingSoon('withdraw')">
+                    <i class="fas fa-money-bill-wave"></i> Withdraw
+                    <span class="coming-soon-badge">Soon</span>
+                </a>
+                <a href="#" class="sidebar-item" onclick="showComingSoon('card')">
+                    <i class="fas fa-credit-card"></i> ATM Card
+                    <span class="coming-soon-badge">Soon</span>
+                </a>
+                <a href="#" class="sidebar-item" onclick="showComingSoon('profile')">
+                    <i class="fas fa-user"></i> Profile
+                    <span class="coming-soon-badge">Soon</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="dashboard-main">
+            <div class="dashboard-topbar">
+                <div class="topbar-title">
+                    <h1>Buy Investments</h1>
+                    <p>Choose an asset to invest</p>
+                </div>
+            </div>
+
+            <!-- Products Grid -->
+            <div class="products-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px;">
+                {% for product in products %}
+                <div class="product-card" style="background: var(--bg-card-light); border-radius: 16px; border: 1px solid var(--border-color-light); overflow: hidden;">
+                    <div style="padding: 24px; text-align: center; border-bottom: 1px solid var(--border-color-light);">
+                        <i class="{{ product.icon }}" style="font-size: 48px; color: var(--accent-primary-light);"></i>
+                        <h2 style="margin-top: 16px; font-size: 24px;">{{ product.name }}</h2>
+                        <p style="color: var(--text-secondary-light); font-size: 14px;">{{ product.description|default:"Start investing today" }}</p>
+                    </div>
+                    
+                    <div style="padding: 20px;">
+                        <div style="margin-bottom: 16px;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                <span>Current Price</span>
+                                <strong id="price-{{ product.product_type }}">${{ product.current_price|floatformat:2 }}</strong>
+                            </div>
+                            {% if product.product_type == 'BTC' %}
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                    <span>24h Change</span>
+                                    <span class="positive">+2.4%</span>
+                                </div>
+                            {% elif product.product_type == 'GOLD' %}
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                    <span>24h Change</span>
+                                    <span class="negative">-0.3%</span>
+                                </div>
+                            {% else %}
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                    <span>24h Change</span>
+                                    <span class="positive">+1.8%</span>
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <form method="post" action="{% url 'accounts:create_order' product.product_type %}" id="form-{{ product.product_type }}">
+                            {% csrf_token %}
+                            <div class="form-group" style="margin-bottom: 16px;">
+                                <label>Amount (USD)</label>
+                                <input type="number" name="amount" step="50" min="{{ product.min_purchase_usd }}" max="{{ product.max_purchase_usd }}" 
+                                       placeholder="Min ${{ product.min_purchase_usd }}" required
+                                       oninput="updateCryptoAmount('{{ product.product_type }}', this.value)">
+                            </div>
+                            
+                            <div class="form-group" style="margin-bottom: 16px;">
+                                <label>Payment Method</label>
+                                <select name="payment_method" required>
+                                    {% for method in product.accepted_payments %}
+                                    <option value="{{ method }}">{{ method }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            
+                            <div id="crypto-preview-{{ product.product_type }}" style="background: var(--bg-secondary-light); padding: 16px; border-radius: 12px; margin-bottom: 20px; text-align: center; display: none;">
+                                <small style="color: var(--text-secondary-light);">You will need to send</small>
+                                <div style="font-size: 20px; font-weight: bold;" id="crypto-amount-{{ product.product_type }}">0</div>
+                                <small id="crypto-unit-{{ product.product_type }}">units</small>
+                            </div>
+                            
+                            <button type="submit" class="btn-primary" style="width: 100%; padding: 14px; font-size: 16px;">
+                                Buy {{ product.name }}
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </main>
+    </div>
+</div>
+
+<script>
+    const currentPrices = {
+        'BTC': {{ prices.BTC|default:0 }},
+        'GOLD': {{ prices.GOLD|default:0 }},
+        'TSLA': {{ prices.TSLA|default:0 }}
+    };
+    
+    function updateCryptoAmount(assetType, usdAmount) {
+        const previewDiv = document.getElementById('crypto-preview-' + assetType);
+        const amountSpan = document.getElementById('crypto-amount-' + assetType);
+        const unitSpan = document.getElementById('crypto-unit-' + assetType);
+        
+        if (usdAmount && usdAmount >= 50) {
+            const price = currentPrices[assetType];
+            if (price > 0) {
+                let cryptoAmount = usdAmount / price;
+                let unit = 'units';
+                
+                if (assetType === 'BTC') {
+                    cryptoAmount = cryptoAmount;
+                    unit = 'BTC';
+                } else if (assetType === 'GOLD') {
+                    unit = 'oz';
+                } else if (assetType === 'TSLA') {
+                    unit = 'tokens';
+                }
+                
+                amountSpan.innerText = cryptoAmount.toFixed(assetType === 'BTC' ? 8 : 4);
+                unitSpan.innerText = unit;
+                previewDiv.style.display = 'block';
+                return;
+            }
+        }
+        previewDiv.style.display = 'none';
+    }
+    
+    function showComingSoon(feature) {
+        const toast = document.createElement('div');
+        toast.className = 'toast-notification';
+        toast.innerHTML = `<i class="fas fa-clock"></i> ${feature} feature is coming soon!`;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 3000);
+    }
+</script>
+
+<style>
+    .products-grid .product-card {
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .products-grid .product-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+    }
+    .positive { color: #10b981; }
+    .negative { color: #ef4444; }
+</style>
+{% endblock %}

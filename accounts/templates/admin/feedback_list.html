@@ -1,0 +1,123 @@
+{% extends 'admin/base_admin.html' %}
+
+{% block title %}User Feedback{% endblock %}
+{% block page_title %}User Feedback & Issue Reports{% endblock %}
+{% block page_subtitle %}Review and respond to user-submitted issues{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="tabs">
+        <a href="?status=NEW" class="tab {% if status_filter == 'NEW' %}active{% endif %}">
+            New ({{ new_count }})
+        </a>
+        <a href="?status=REVIEWED" class="tab {% if status_filter == 'REVIEWED' %}active{% endif %}">
+            Reviewed ({{ reviewed_count }})
+        </a>
+        <a href="?status=RESOLVED" class="tab {% if status_filter == 'RESOLVED' %}active{% endif %}">
+            Resolved ({{ resolved_count }})
+        </a>
+        <a href="?status=ALL" class="tab {% if status_filter == 'ALL' %}active{% endif %}">
+            All
+        </a>
+    </div>
+    
+    <form method="post" action="{% url 'admin_tools:feedback_bulk_action' %}">
+        {% csrf_token %}
+        
+        <div style="margin-bottom: 16px; display: flex; gap: 12px; align-items: center;">
+            <select name="bulk_action" class="btn-secondary" style="padding: 6px 12px;">
+                <option value="">Bulk Actions</option>
+                <option value="mark_reviewed">Mark as Reviewed</option>
+                <option value="mark_resolved">Mark as Resolved</option>
+                <option value="delete">Delete</option>
+            </select>
+            <button type="submit" class="btn-secondary btn-sm">Apply</button>
+        </div>
+        
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th style="width: 40px;"><input type="checkbox" id="select-all"></th>
+                    <th>ID</th>
+                    <th>User</th>
+                    <th>Message</th>
+                    <th>Page URL</th>
+                    <th>Submitted</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for feedback in page_obj %}
+                <tr>
+                    <td><input type="checkbox" name="feedback_ids" value="{{ feedback.id }}"></td>
+                    <td>#{{ feedback.id }}</td>
+                    <td>
+                        {% if feedback.user %}
+                            <strong>{{ feedback.user.username }}</strong><br>
+                            <small>{{ feedback.user.email }}</small>
+                        {% else %}
+                            <span class="badge badge-neutral">Anonymous</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div style="max-width: 300px;">
+                            {{ feedback.message|truncatechars:80 }}
+                        </div>
+                        {% if feedback.screenshot %}
+                            <a href="{{ feedback.screenshot.url }}" target="_blank" style="font-size: 11px;">
+                                <i class="fas fa-image"></i> View screenshot
+                            </a>
+                        {% endif %}
+                    </td>
+                    <td><code style="font-size: 11px;">{{ feedback.page_url|default:"—" }}</code></td>
+                    <td>{{ feedback.created_at|date:"Y-m-d H:i" }}</td>
+                    <td>
+                        {% if feedback.status == 'NEW' %}
+                            <span class="badge badge-warning">New</span>
+                        {% elif feedback.status == 'REVIEWED' %}
+                            <span class="badge badge-info">Reviewed</span>
+                        {% else %}
+                            <span class="badge badge-success">Resolved</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{% url 'admin_tools:feedback_detail' feedback.id %}" class="btn-primary btn-sm">
+                            View Details
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" style="text-align: center; padding: 60px;">
+                        <i class="fas fa-inbox" style="font-size: 48px; color: var(--neutral-color); margin-bottom: 16px; display: block;"></i>
+                        <h3>No feedback submissions</h3>
+                        <p style="color: var(--neutral-color);">Users haven't submitted any feedback yet.</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        
+        {% if page_obj.has_other_pages %}
+        <div class="pagination">
+            {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}{% if status_filter %}&status={{ status_filter }}{% endif %}">← Previous</a>
+            {% endif %}
+            <span class="current">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}{% if status_filter %}&status={{ status_filter }}{% endif %}">Next →</a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </form>
+</div>
+
+<script>
+    document.getElementById('select-all')?.addEventListener('change', function(e) {
+        document.querySelectorAll('input[name="feedback_ids"]').forEach(cb => {
+            cb.checked = e.target.checked;
+        });
+    });
+</script>
+{% endblock %}

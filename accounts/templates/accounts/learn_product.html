@@ -1,0 +1,50 @@
+{% extends 'accounts/base.html' %}
+{% load static %}
+
+{% block title %}Learn About {{ product_name }}{% endblock %}
+
+{% block content %}
+<div class="dashboard-container" style="max-width: 1000px; margin: 0 auto;">
+    <div style="margin-bottom: 32px;">
+        <a href="{% url 'accounts:homepage' %}" style="color: var(--text-secondary-light);">← Back to Home</a>
+    </div>
+    
+    <div style="text-align: center; margin-bottom: 48px;">
+        <div style="font-size: 64px; margin-bottom: 16px;">
+            {% if product_symbol == 'BTC' %}₿{% elif product_symbol == 'XAU' %}🥇{% else %}🚗{% endif %}
+        </div>
+        <h1 style="font-size: 48px; margin-bottom: 16px;">{{ product_name }}</h1>
+        <p style="font-size: 20px; color: var(--text-secondary-light);">Current price: <strong>${{ current_price|floatformat:2 }}</strong></p>
+    </div>
+    
+    <div class="card" style="margin-bottom: 32px;">
+        <h2>What is {{ product_name }}?</h2>
+        <p>{{ description }}</p>
+    </div>
+    
+    <div class="card" style="margin-bottom: 32px;">
+        <h2>How to Invest</h2>
+        <ol style="margin-left: 20px; line-height: 2;">
+            {% for step in how_to_invest %}
+            <li>{{ step }}</li>
+            {% endfor %}
+        </ol>
+    </div>
+    
+    <div class="card" style="margin-bottom: 32px;">
+        <h2>Frequently Asked Questions</h2>
+        {% for faq in faqs %}
+        <div style="margin-bottom: 20px;">
+            <strong>Q: {{ faq.q }}</strong>
+            <p style="margin-top: 8px; color: var(--text-secondary-light);">A: {{ faq.a }}</p>
+        </div>
+        {% endfor %}
+    </div>
+    
+    <div style="text-align: center; margin-top: 48px;">
+        <a href="{% url 'accounts:buy' %}" class="btn-primary" style="padding: 16px 32px; font-size: 18px;">
+            Start Investing Now →
+        </a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,69 @@
+{% load static %}
+
+<div class="calculator-snippet" style="background: var(--bg-card-light); border-radius: 16px; padding: 32px; border: 1px solid var(--border-color-light);">
+    <div style="text-align: center; margin-bottom: 24px;">
+        <h3 style="font-size: 24px;">💰 Investment Calculator</h3>
+        <p style="color: var(--text-secondary-light);">See how much your money could grow</p>
+    </div>
+    
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+        <div>
+            <div class="form-group">
+                <label>Amount ($)</label>
+                <input type="number" id="calcAmount" value="1000" min="50" max="100000" style="width: 100%; padding: 12px; background: var(--bg-secondary-light); border: 1px solid var(--border-color-light); border-radius: 8px; color: var(--text-primary-light);">
+            </div>
+            <div class="form-group">
+                <label>Plan</label>
+                <select id="calcPlan" style="width: 100%; padding: 12px; background: var(--bg-secondary-light); border: 1px solid var(--border-color-light); border-radius: 8px; color: var(--text-primary-light);">
+                    <option value="BASIC">Basic (8% ROI, 3 months)</option>
+                    <option value="STANDARD" selected>Standard (12% ROI, 6 months)</option>
+                    <option value="PREMIUM">Premium (18% ROI, 12 months)</option>
+                </select>
+            </div>
+        </div>
+        <div id="calcResults" style="background: var(--bg-secondary-light); border-radius: 12px; padding: 20px; display: flex; flex-direction: column; justify-content: center;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                <span style="color: var(--text-secondary-light);">Estimated Return:</span>
+                <span id="calcReturn" style="font-weight: 700; color: var(--secondary-color);">$0</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                <span style="color: var(--text-secondary-light);">Total Value:</span>
+                <span id="calcTotal" style="font-weight: 700; color: var(--primary-color);">$0</span>
+            </div>
+            <div style="display: flex; justify-content: space-between;">
+                <span style="color: var(--text-secondary-light);">Break-even:</span>
+                <span id="calcBreakEven" style="font-weight: 600;">$0</span>
+            </div>
+        </div>
+    </div>
+    <div style="text-align: center; margin-top: 16px;">
+        <a href="{% url 'accounts:calculator' %}" class="btn-secondary btn-sm">View Full Calculator →</a>
+    </div>
+</div>
+
+<script>
+    function updateHomeCalculator() {
+        const amount = document.getElementById('calcAmount').value || 0;
+        const plan = document.getElementById('calcPlan').value;
+        
+        if (amount < 50) {
+            document.getElementById('calcReturn').textContent = '$0';
+            document.getElementById('calcTotal').textContent = '$0';
+            document.getElementById('calcBreakEven').textContent = '$0';
+            return;
+        }
+        
+        fetch(`/api/calculate-roi/?amount=${amount}&plan=${plan}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) return;
+                document.getElementById('calcReturn').textContent = '$' + data.total_return.toFixed(2);
+                document.getElementById('calcTotal').textContent = '$' + data.total_value.toFixed(2);
+                document.getElementById('calcBreakEven').textContent = '$' + data.break_even_fee.toFixed(2);
+            });
+    }
+    
+    document.getElementById('calcAmount').addEventListener('input', updateHomeCalculator);
+    document.getElementById('calcPlan').addEventListener('change', updateHomeCalculator);
+    setTimeout(updateHomeCalculator, 500);
+</script>

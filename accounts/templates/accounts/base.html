@@ -20,6 +20,10 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
+
+     <!-- Price Ticker -->
+     {% include 'includes/price_ticker.html' %}
+    
     <!-- Theme Toggle -->
     <button class="theme-toggle" 
             id="theme-toggle"
@@ -35,9 +39,12 @@
             <a href="{% url 'accounts:homepage' %}" class="nav-link">Home</a>
             {% if user.is_authenticated %}
                 <a href="{% url 'accounts:dashboard' %}" class="nav-link">Dashboard</a>
-                <a href="#" class="nav-link" onclick="showComingSoon('portfolio')">Portfolio</a>
+                <a href="{% url 'accounts:plans' %}" class="nav-link">Plans</a>
+                <a href="{% url 'accounts:reviews' %}" class="nav-link">Reviews</a>
                 <a href="{% url 'accounts:logout' %}" class="nav-link">Logout ({{ user.username }})</a>
             {% else %}
+                <a href="{% url 'accounts:plans' %}" class="nav-link">Plans</a>
+                <a href="{% url 'accounts:reviews' %}" class="nav-link">Reviews</a>
                 <a href="{% url 'accounts:login' %}" class="nav-link">Login</a>
                 <a href="{% url 'accounts:signup' %}" class="nav-link">Sign Up</a>
             {% endif %}
@@ -59,10 +66,79 @@
         {% endblock %}
     </main>
 
+    <!-- New Footer -->
     <footer class="footer">
-        <p>&copy; 2026 Offshore Investment. All rights reserved.</p>
-        <p>Invest in Bitcoin, Gold, Stocks and more!</p>
+        <div class="footer-container">
+            <div class="footer-column">
+                <h3>Company</h3>
+                <a href="{% url 'accounts:about' %}">About Us</a>
+                <a href="{% url 'accounts:contact' %}">Contact Us</a>
+                <a href="{% url 'accounts:culture' %}">Our Culture</a>
+                <a href="{% url 'accounts:careers' %}">Careers</a>
+            </div>
+            <div class="footer-column">
+                <h3>Legal</h3>
+                <a href="{% url 'accounts:privacy' %}">Privacy Policy</a>
+                <a href="{% url 'accounts:terms' %}">Terms of Service</a>
+            </div>
+            <div class="footer-column">
+                <h3>Community</h3>
+                <a href="{% url 'accounts:reviews' %}">Reviews</a>
+                <a href="{% url 'accounts:plans' %}">Investment Plans</a>
+            </div>
+            <div class="footer-column">
+                <h3>Get Help</h3>
+                <a href="{% url 'accounts:contact' %}">Support</a>
+                <a href="{% url 'accounts:faq' %}">FAQ</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 Offshore Investment. All rights reserved.</p>
+            <p>Invest in Bitcoin, Gold, Stocks and more!</p>
+        </div>
     </footer>
+    
+    <style>
+        .footer-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto 20px;
+            text-align: left;
+        }
+        .footer-column h3 {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: var(--text-primary);
+        }
+        .footer-column a {
+            display: block;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 13px;
+            margin-bottom: 8px;
+            transition: color 0.2s;
+        }
+        .footer-column a:hover {
+            color: var(--accent-primary-light);
+        }
+        .footer-bottom {
+            border-top: 1px solid var(--border-color-light);
+            padding-top: 16px;
+            margin-top: 16px;
+            text-align: center;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+        @media (max-width: 600px) {
+            .footer-container {
+                grid-template-columns: 1fr 1fr;
+                text-align: center;
+            }
+        }
+    </style>
 
     <script>
         (function() {
@@ -153,6 +229,8 @@
             });
         });
     </script>
-    {%include 'includes/report_button.html'%}
+    
+    {% include 'includes/report_button.html' %}
 </body>
 </html>
+

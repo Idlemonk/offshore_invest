@@ -41,6 +41,7 @@
     </div>
 </div>
 
+<!-- Hero Section -->
 <div class="hero">
     <h1>Invest in Your Future</h1>
     <p class="hero-subtitle">Bitcoin • Gold • Stocks • Bonds • Crypto</p>
@@ -50,21 +51,31 @@
             <a href="{% url 'accounts:dashboard' %}" class="btn btn-primary">
                 <i class="fas fa-tachometer-alt"></i> Dashboard
             </a>
+            <a href="{% url 'accounts:buy' %}" class="btn btn-primary btn-large">
+                <i class="fas fa-rocket"></i> Start Investing →
+            </a>
             <a href="#" class="btn btn-secondary" onclick="showComingSoon('portfolio')">
                 <i class="fas fa-chart-pie"></i> Portfolio
             </a>
         {% else %}
+            <a href="{% url 'accounts:buy' %}" class="btn-primary btn-large">Start Investing →</a>
+            <a href="{% url 'accounts:plans' %}" class="btn-secondary">View Plans</a>
             <a href="{% url 'accounts:signup' %}" class="btn btn-primary">
                 <i class="fas fa-user-plus"></i> Get Started
             </a>
             <a href="{% url 'accounts:login' %}" class="btn btn-secondary">
                 <i class="fas fa-sign-in-alt"></i> Login
             </a>
-            <a href="{% url 'accounts:learn_bitcoin' %}" class="btn-secondary">Learn More →</a>
         {% endif %}
+    </div>
+
+    <div class="hero-stats" style="margin-top: 2rem; display: flex; gap: 2rem; justify-content: center; color: var(--text-secondary);">
+        <span>💎 3,500+ Active Investors</span>
+        <span>🌍 50+ Countries</span>
     </div>
 </div>
 
+<!-- Stats Section (Animated Counters) -->
 <div class="stats-section">
     <div class="stat-card">
         <div class="stat-number" data-target="50000">0</div>
@@ -80,8 +91,9 @@
     </div>
 </div>
 
+<!-- Investment Options Card Grid -->
 <div class="card-grid">
-    <div class="card" data-aos="fade-up">
+    <div class="card">
         <div class="card-icon">
             <i class="fab fa-bitcoin"></i>
         </div>
@@ -89,11 +101,11 @@
         <p>Invest in the world's leading cryptocurrencies including BTC, ETH, XRP, TRX, and more.</p>
         <div class="card-footer">
             <span class="badge">Popular</span>
-            <a href="#" onclick="showComingSoon('crypto')">Learn More →</a>
+            <a href="{% url 'accounts:learn_bitcoin' %}">Learn More →</a>
         </div>
     </div>
-    
-    <div class="card" data-aos="fade-up" data-aos-delay="100">
+
+    <div class="card">
         <div class="card-icon">
             <i class="fas fa-coins"></i>
         </div>
@@ -101,11 +113,11 @@
         <p>The timeless store of value. Invest in physical gold backed investments with 100% reserve.</p>
         <div class="card-footer">
             <span class="badge">Safe Haven</span>
-            <a href="#" onclick="showComingSoon('gold')">Learn More →</a>
+            <a href="{% url 'accounts:learn_gold' %}">Learn More →</a>
         </div>
     </div>
-    
-    <div class="card" data-aos="fade-up" data-aos-delay="200">
+
+    <div class="card">
         <div class="card-icon">
             <i class="fas fa-chart-line"></i>
         </div>
@@ -113,11 +125,11 @@
         <p>Own pieces of the world's biggest companies like Apple, BlackRock, Meta, and Amazon.</p>
         <div class="card-footer">
             <span class="badge">Equity</span>
-            <a href="#" onclick="showComingSoon('stocks')">Learn More →</a>
+            <a href="{% url 'accounts:learn_tesla' %}">Learn More →</a>
         </div>
     </div>
-    
-    <div class="card" data-aos="fade-up" data-aos-delay="300">
+
+    <div class="card">
         <div class="card-icon">
             <i class="fas fa-chart-simple"></i>
         </div>
@@ -130,6 +142,27 @@
     </div>
 </div>
 
+<!-- Plan Comparison Table -->
+<section style="padding: 40px 0; position: relative; z-index: 1;">
+    {% include 'includes/plan_comparison.html' %}
+</section>
+
+<!-- Investment Calculator -->
+<section class="calculator-section" style="padding: 40px 0; position: relative; z-index: 1;">
+    {% include 'includes/calculator_snippet.html' %}
+</section>
+
+<!-- Trust Badges -->
+<section class="trust-section" style="padding: 40px 0; position: relative; z-index: 1;">
+    {% include 'includes/trust_badges.html' %}
+</section>
+
+<!-- Testimonials -->
+<section class="testimonials-section" style="padding: 40px 0; position: relative; z-index: 1;">
+    {% include 'includes/testimonials.html' %}
+</section>
+
+<!-- CTA Section -->
 <div class="cta-section">
     <div class="cta-content">
         <h2>Ready to Start Your Investment Journey?</h2>
@@ -139,21 +172,14 @@
                 <i class="fas fa-rocket"></i> Create Your Account
             </a>
         {% else %}
-            <a href="#" class="btn btn-primary btn-large" onclick="showComingSoon('invest')">
+            <a href="{% url 'accounts:buy' %}" class="btn btn-primary btn-large">
                 <i class="fas fa-chart-line"></i> Start Investing
             </a>
         {% endif %}
     </div>
 </div>
 
-<!-- Chart Container (Hidden until dashboard phase) -->
-<div id="chart-container" style="display: none;">
-    <canvas id="portfolioChart"></canvas>
-</div>
-
 <style>
-/* Additional styles for enhanced homepage */
-
 /* Hero Section */
 .hero {
     text-align: center;
@@ -188,6 +214,7 @@
     display: flex;
     gap: 1rem;
     justify-content: center;
+    flex-wrap: wrap;
 }
 
 /* Ticker Styles */
@@ -220,13 +247,8 @@
     margin-right: 0.5rem;
 }
 
-.positive {
-    color: #10b981;
-}
-
-.negative {
-    color: #ef4444;
-}
+.positive { color: #10b981; }
+.negative { color: #ef4444; }
 
 @keyframes scroll {
     0% { transform: translateX(0%); }
@@ -253,9 +275,7 @@
     transition: transform 0.3s;
 }
 
-.stat-card:hover {
-    transform: translateY(-5px);
-}
+.stat-card:hover { transform: translateY(-5px); }
 
 .stat-number {
     font-size: 2.5rem;
@@ -320,14 +340,8 @@
     z-index: 1;
 }
 
-.cta-content h2 {
-    margin-bottom: 1rem;
-}
-
-.cta-content p {
-    color: var(--text-secondary);
-    margin-bottom: 2rem;
-}
+.cta-content h2 { margin-bottom: 1rem; }
+.cta-content p { color: var(--text-secondary); margin-bottom: 2rem; }
 
 .btn-large {
     padding: 1rem 2rem;
@@ -356,51 +370,14 @@
     animation: spin 0.8s linear infinite;
 }
 
-@keyframes spin {
-    to { transform: rotate(360deg); }
-}
+@keyframes spin { to { transform: rotate(360deg); } }
 
 /* Responsive */
 @media (max-width: 768px) {
-    .hero h1 {
-        font-size: 2rem;
-    }
-    
-    .stats-section {
-        grid-template-columns: 1fr;
-        gap: 1rem;
-    }
-    
-    .cta-section {
-        padding: 2rem;
-    }
-    
-    .hero-buttons {
-        flex-direction: column;
-        align-items: center;
-    }
-}
-
-/* AOS animation (fade up) */
-@keyframes fadeUp {
-    from {
-        opacity: 0;
-        transform: translateY(30px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-[data-aos="fade-up"] {
-    animation: fadeUp 0.6s ease-out forwards;
-    opacity: 0;
-}
-
-.card {
-    opacity: 0;
-    animation-fill-mode: forwards;
+    .hero h1 { font-size: 2rem; }
+    .stats-section { grid-template-columns: 1fr; gap: 1rem; }
+    .cta-section { padding: 2rem; }
+    .hero-buttons { flex-direction: column; align-items: center; }
 }
 </style>
 
@@ -464,7 +441,6 @@ document.querySelectorAll('.stat-number').forEach(stat => {
 
 // Coming Soon Function for non-working buttons
 function showComingSoon(feature) {
-    // Create toast notification
     const toast = document.createElement('div');
     toast.className = 'toast-notification';
     toast.innerHTML = `
@@ -473,7 +449,6 @@ function showComingSoon(feature) {
     `;
     document.body.appendChild(toast);
     
-    // Remove after 3 seconds
     setTimeout(() => {
         toast.remove();
     }, 3000);
@@ -496,7 +471,6 @@ function getPhaseNumber(feature) {
 document.querySelectorAll('.btn-primary, .btn-secondary').forEach(btn => {
     btn.addEventListener('click', function(e) {
         if (this.getAttribute('onclick') && this.getAttribute('onclick').includes('showComingSoon')) {
-            // Don't add loading for coming soon buttons
             return;
         }
         if (this.href && !this.href.includes('#')) {
@@ -526,21 +500,12 @@ toastStyle.textContent = `
     }
     
     @keyframes slideIn {
-        from {
-            transform: translateX(100%);
-            opacity: 0;
-        }
-        to {
-            transform: translateX(0);
-            opacity: 1;
-        }
+        from { transform: translateX(100%); opacity: 0; }
+        to { transform: translateX(0); opacity: 1; }
     }
     
     @keyframes fadeOut {
-        to {
-            opacity: 0;
-            visibility: hidden;
-        }
+        to { opacity: 0; visibility: hidden; }
     }
     
     .toast-notification i {
@@ -550,12 +515,4 @@ toastStyle.textContent = `
 `;
 document.head.appendChild(toastStyle);
 </script>
-
-<!-- Chart initialization (for future dashboard phase) -->
-<script>
-// This will be activated in Phase 4 when dashboard is built
-// For now, just a placeholder
-console.log('Homepage enhanced with animations, particles, and interactive elements');
-</script>
 {% endblock %}
-

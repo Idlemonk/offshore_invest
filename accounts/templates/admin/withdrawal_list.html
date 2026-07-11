@@ -1,0 +1,88 @@
+{% extends 'admin/base_admin.html' %}
+
+{% block title %}Withdrawal Approvals{% endblock %}
+{% block page_title %}Withdrawal Requests{% endblock %}
+{% block page_subtitle %}Review and process user withdrawal requests{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="tabs">
+        <a href="?status=PENDING" class="tab {% if status_filter == 'PENDING' %}active{% endif %}">
+            Pending ({{ pending_count }})
+        </a>
+        <a href="?status=PROCESSING" class="tab {% if status_filter == 'PROCESSING' %}active{% endif %}">
+            Processing ({{ processing_count }})
+        </a>
+        <a href="?status=COMPLETED" class="tab {% if status_filter == 'COMPLETED' %}active{% endif %}">
+            Completed ({{ completed_count }})
+        </a>
+    </div>
+    
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>User</th>
+                <th>Amount (USD)</th>
+                <th>Type</th>
+                <th>Destination</th>
+                <th>Submitted</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for withdrawal in page_obj %}
+            <tr>
+                <td>#{{ withdrawal.id }}</td>
+                <td><strong>{{ withdrawal.user.username }}</strong><br><small>{{ withdrawal.user.email }}</small></td>
+                <td>${{ withdrawal.amount_usd|floatformat:2 }}</td>
+                <td>{{ withdrawal.get_withdrawal_type_display }}</td>
+                <td>
+                    {% if withdrawal.withdrawal_type == 'CRYPTO' %}
+                        {{ withdrawal.crypto_type|default:"N/A" }}
+                    {% else %}
+                        Card ({{ withdrawal.card_percentage }}%)
+                    {% endif %}
+                </td>
+                <td>{{ withdrawal.created_at|date:"Y-m-d H:i" }}</td>
+                <td>
+                    {% if withdrawal.status == 'PENDING' %}
+                        <span class="badge badge-warning">Pending</span>
+                    {% elif withdrawal.status == 'PROCESSING' %}
+                        <span class="badge badge-info">Processing</span>
+                    {% elif withdrawal.status == 'COMPLETED' %}
+                        <span class="badge badge-success">Completed</span>
+                    {% elif withdrawal.status == 'REJECTED' %}
+                        <span class="badge badge-neutral">Rejected</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="{% url 'admin_tools:withdrawal_detail' withdrawal.id %}" class="btn-primary btn-sm">Review</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="8" style="text-align: center; padding: 60px;">
+                    <i class="fas fa-check-circle" style="font-size: 48px; color: var(--secondary-color); margin-bottom: 16px; display: block;"></i>
+                    <h3>No pending withdrawals</h3>
+                    <p style="color: var(--neutral-color);">All caught up!</p>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    
+    {% if page_obj.has_other_pages %}
+    <div class="pagination">
+        {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}{% if status_filter %}&status={{ status_filter }}{% endif %}">← Previous</a>
+        {% endif %}
+        <span class="current">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}{% if status_filter %}&status={{ status_filter }}{% endif %}">Next →</a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

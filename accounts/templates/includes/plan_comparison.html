@@ -1,0 +1,186 @@
+{% load static %}
+
+<div class="plan-comparison">
+    <div style="text-align: center; margin-bottom: 32px;">
+        <h2 style="font-size: 32px; margin-bottom: 8px;">Investment Plans</h2>
+        <p style="color: var(--text-secondary-light);">Choose the plan that fits your goals</p>
+    </div>
+    
+    <div style="overflow-x: auto;">
+        <table class="comparison-table">
+            <thead>
+                <tr>
+                    <th>Features</th>
+                    <th class="plan-basic">
+                        <div class="plan-icon">🌟</div>
+                        <div class="plan-name">Basic</div>
+                        <div class="plan-badge">Starter</div>
+                    </th>
+                    <th class="plan-standard featured">
+                        <div class="plan-icon">⭐</div>
+                        <div class="plan-name">Standard</div>
+                        <div class="plan-badge popular">⭐ Most Popular</div>
+                    </th>
+                    <th class="plan-premium">
+                        <div class="plan-icon">🏆</div>
+                        <div class="plan-name">Premium</div>
+                        <div class="plan-badge">Elite</div>
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Minimum Investment</td>
+                    <td class="plan-basic">$50</td>
+                    <td class="plan-standard featured">$1,000</td>
+                    <td class="plan-premium">$5,000</td>
+                </tr>
+                <tr>
+                    <td>Maximum Investment</td>
+                    <td class="plan-basic">$999</td>
+                    <td class="plan-standard featured">$4,999</td>
+                    <td class="plan-premium">$100,000</td>
+                </tr>
+                <tr>
+                    <td>Expected Annual ROI</td>
+                    <td class="plan-basic">8%</td>
+                    <td class="plan-standard featured">12%</td>
+                    <td class="plan-premium">18%</td>
+                </tr>
+                <tr>
+                    <td>Lock Period</td>
+                    <td class="plan-basic">3 months</td>
+                    <td class="plan-standard featured">6 months</td>
+                    <td class="plan-premium">12 months</td>
+                </tr>
+                <tr>
+                    <td>ATM Card Fee</td>
+                    <td class="plan-basic">$4.99/mo</td>
+                    <td class="plan-standard featured">$4.99/mo</td>
+                    <td class="plan-premium" style="color: var(--accent-success);">FREE</td>
+                </tr>
+                <tr>
+                    <td>Early Withdrawal Fee</td>
+                    <td class="plan-basic">5%</td>
+                    <td class="plan-standard featured">3%</td>
+                    <td class="plan-premium">1%</td>
+                </tr>
+                <tr>
+                    <td>Swap Fee</td>
+                    <td class="plan-basic">0.6%</td>
+                    <td class="plan-standard featured">0.4%</td>
+                    <td class="plan-premium">0.2%</td>
+                </tr>
+                <tr class="savings-row">
+                    <td>Savings vs Competitors*</td>
+                    <td class="plan-basic">Up to 30%</td>
+                    <td class="plan-standard featured">Up to 40%</td>
+                    <td class="plan-premium">Up to 50%</td>
+                </tr>
+                <tr>
+                    <td colspan="4" style="padding: 8px; font-size: 12px; color: var(--text-secondary-light); text-align: center;">
+                        * Compared to average industry fees. Based on 2026 market data.
+                    </td>
+                </tr>
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td></td>
+                    <td class="plan-basic">
+                        <a href="{% url 'accounts:plan_details' 'BASIC' %}" class="btn-secondary btn-sm">Select Plan</a>
+                    </td>
+                    <td class="plan-standard featured">
+                        <a href="{% url 'accounts:plan_details' 'STANDARD' %}" class="btn-primary btn-sm">Select Plan</a>
+                    </td>
+                    <td class="plan-premium">
+                        <a href="{% url 'accounts:plan_details' 'PREMIUM' %}" class="btn-secondary btn-sm">Select Plan</a>
+                    </td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
+
+<style>
+.comparison-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--bg-card-light);
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid var(--border-color-light);
+    font-size: 15px;
+}
+
+.comparison-table th {
+    padding: 20px 16px;
+    text-align: center;
+    font-weight: 600;
+    border-bottom: 2px solid var(--border-color-light);
+}
+
+.comparison-table th .plan-icon {
+    font-size: 32px;
+    margin-bottom: 8px;
+}
+
+.comparison-table th .plan-name {
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.comparison-table th .plan-badge {
+    font-size: 11px;
+    padding: 2px 12px;
+    border-radius: 20px;
+    background: var(--bg-secondary-light);
+    color: var(--text-secondary-light);
+    display: inline-block;
+    margin-top: 4px;
+}
+
+.comparison-table th .plan-badge.popular {
+    background: #FFD100;
+    color: #000;
+    font-weight: 600;
+}
+
+.comparison-table th.plan-standard.featured {
+    border-top: 3px solid #FFD100;
+    background: rgba(255, 209, 0, 0.05);
+}
+
+.comparison-table td {
+    padding: 14px 16px;
+    text-align: center;
+    border-bottom: 1px solid var(--border-color-light);
+}
+
+.comparison-table td:first-child {
+    text-align: left;
+    font-weight: 500;
+    color: var(--text-secondary-light);
+}
+
+.comparison-table tr:hover {
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.comparison-table .savings-row td {
+    background: rgba(93, 174, 135, 0.05);
+    font-weight: 600;
+}
+
+@media (max-width: 768px) {
+    .comparison-table {
+        font-size: 13px;
+    }
+    .comparison-table th,
+    .comparison-table td {
+        padding: 10px 8px;
+    }
+    .comparison-table th .plan-name {
+        font-size: 15px;
+    }
+}
+</style>

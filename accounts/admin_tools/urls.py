@@ -6,57 +6,19 @@ from django.urls import path
 from django.contrib.auth import views as auth_views
 from django.shortcuts import render
 from django.contrib.admin.views.decorators import staff_member_required
-from django.contrib.auth.decorators import user_passes_test
+from django.contrib.auth.decorators import user_passes_test 
+from accounts.admin_tools.dashboard import dashboard
 from accounts.admin_tools import (
-    dashboard,
     kyc_approver,
     order_approver,
     user_manager,
     price_manager,
     feedback,
+    withdrawal_approver,
+    company_manager,
 )
 
 app_name = 'admin_tools'
-
-# Simple dashboard view for testing
-@staff_member_required
-def dashboard(request):
-    """Temporary dashboard - will be replaced with full version"""
-    from django.contrib.auth.models import User
-    from django.utils import timezone
-    from datetime import timedelta
-    
-    context = {
-        'total_users': User.objects.count(),
-        'new_users_7d': User.objects.filter(date_joined__gte=timezone.now() - timedelta(days=7)).count(),
-        'user': request.user,
-    }
-    return render(request, 'admin/dashboard.html', context)
-
-
-# Simple KYC placeholder
-@staff_member_required
-def kyc_list(request):
-    return render(request, 'admin/coming_soon.html', {'title': 'KYC Management', 'user': request.user})
-
-
-# Simple orders placeholder
-@staff_member_required
-def order_list(request):
-    return render(request, 'admin/coming_soon.html', {'title': 'Order Management', 'user': request.user})
-
-
-# Simple users placeholder
-@staff_member_required
-def user_list(request):
-    return render(request, 'admin/coming_soon.html', {'title': 'User Management', 'user': request.user})
-
-
-# Simple prices placeholder
-@staff_member_required
-def price_list(request):
-    return render(request, 'admin/coming_soon.html', {'title': 'Price Management', 'user': request.user})
-
 
 urlpatterns = [
     # Admin Login/Logout
@@ -70,7 +32,7 @@ urlpatterns = [
     ), name='logout'),
     
     # Main Dashboard
-    path('', dashboard, name='dashboard'),
+    path('',dashboard, name='dashboard'),
     
     # KYC Management
     path('kyc/', kyc_approver.kyc_list, name='kyc_list'),
@@ -95,10 +57,28 @@ urlpatterns = [
     path('prices/', price_manager.price_list, name='price_list'),
     path('prices/update/', price_manager.update_price, name='update_price'),
     path('prices/refresh/', price_manager.refresh_prices, name='refresh_prices'),
-
-    # Feedback
+    
+    # Feedback Management
     path('feedback/', feedback.feedback_list, name='feedback_list'),
     path('feedback/<int:feedback_id>/', feedback.feedback_detail, name='feedback_detail'),
     path('feedback/bulk-action/', feedback.feedback_bulk_action, name='feedback_bulk_action'),
-
+    
+    # Withdrawal Management
+    path('withdrawals/', withdrawal_approver.withdrawal_list, name='withdrawal_list'),
+    path('withdrawals/<int:withdrawal_id>/', withdrawal_approver.withdrawal_detail, name='withdrawal_detail'),
+    
+    # Company Management
+    path('company/settings/', company_manager.company_settings, name='company_settings'),
+    path('company/contact/', company_manager.contact_messages, name='contact_messages'),
+    path('company/contact/<int:message_id>/', company_manager.contact_message_detail, name='contact_message_detail'),
+    path('company/careers/', company_manager.career_positions, name='career_positions'),
+    path('company/careers/add/', company_manager.career_position_add, name='career_position_add'),
+    path('company/careers/edit/<int:position_id>/', company_manager.career_position_edit, name='career_position_edit'),
+    path('company/careers/delete/<int:position_id>/', company_manager.career_position_delete, name='career_position_delete'),
+    path('company/reviews/', company_manager.company_reviews_admin, name='company_reviews'),
+    path('company/reviews/approve/<int:review_id>/', company_manager.company_review_approve, name='company_review_approve'),
+    path('company/reviews/delete/<int:review_id>/', company_manager.company_review_delete, name='company_review_delete'),
+    path('company/reviews/feature/<int:review_id>/', company_manager.company_review_feature, name='company_review_feature'),
 ]
+
+

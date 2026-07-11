@@ -1,0 +1,198 @@
+{% load static %}
+
+<div class="price-ticker-container">
+    <div class="price-ticker" id="priceTicker">
+        <div class="ticker-track" id="tickerTrack">
+            <!-- BTC -->
+            <div class="ticker-item" data-asset="BTC">
+                <span class="asset-icon">₿</span>
+                <span class="asset-name">Bitcoin</span>
+                <span class="asset-price" id="price-BTC">$67,234</span>
+                <span class="asset-change positive" id="change-BTC">▲ +2.4%</span>
+            </div>
+            <!-- ETH -->
+            <div class="ticker-item" data-asset="ETH">
+                <span class="asset-icon">⟠</span>
+                <span class="asset-name">Ethereum</span>
+                <span class="asset-price" id="price-ETH">$3,456</span>
+                <span class="asset-change positive" id="change-ETH">▲ +3.1%</span>
+            </div>
+            <!-- Gold -->
+            <div class="ticker-item" data-asset="GOLD">
+                <span class="asset-icon">🥇</span>
+                <span class="asset-name">Gold</span>
+                <span class="asset-price" id="price-GOLD">$2,345</span>
+                <span class="asset-change negative" id="change-GOLD">▼ -0.3%</span>
+            </div>
+            <!-- Tesla -->
+            <div class="ticker-item" data-asset="TSLA">
+                <span class="asset-icon">🚗</span>
+                <span class="asset-name">Tesla</span>
+                <span class="asset-price" id="price-TSLA">$178</span>
+                <span class="asset-change positive" id="change-TSLA">▲ +1.8%</span>
+            </div>
+            <!-- XRP -->
+            <div class="ticker-item" data-asset="XRP">
+                <span class="asset-icon">💎</span>
+                <span class="asset-name">XRP</span>
+                <span class="asset-price" id="price-XRP">$0.89</span>
+                <span class="asset-change positive" id="change-XRP">▲ +5.2%</span>
+            </div>
+            <!-- TRX -->
+            <div class="ticker-item" data-asset="TRX">
+                <span class="asset-icon">🪙</span>
+                <span class="asset-name">TRON</span>
+                <span class="asset-price" id="price-TRX">$0.12</span>
+                <span class="asset-change positive" id="change-TRX">▲ +1.8%</span>
+            </div>
+            <!-- Duplicate items for seamless scrolling -->
+            {% for i in "123456"|make_list %}
+            <div class="ticker-item" data-asset="BTC">
+                <span class="asset-icon">₿</span>
+                <span class="asset-name">Bitcoin</span>
+                <span class="asset-price">$67,234</span>
+                <span class="asset-change positive">▲ +2.4%</span>
+            </div>
+            <div class="ticker-item" data-asset="ETH">
+                <span class="asset-icon">⟠</span>
+                <span class="asset-name">Ethereum</span>
+                <span class="asset-price">$3,456</span>
+                <span class="asset-change positive">▲ +3.1%</span>
+            </div>
+            <div class="ticker-item" data-asset="GOLD">
+                <span class="asset-icon">🥇</span>
+                <span class="asset-name">Gold</span>
+                <span class="asset-price">$2,345</span>
+                <span class="asset-change negative">▼ -0.3%</span>
+            </div>
+            <div class="ticker-item" data-asset="TSLA">
+                <span class="asset-icon">🚗</span>
+                <span class="asset-name">Tesla</span>
+                <span class="asset-price">$178</span>
+                <span class="asset-change positive">▲ +1.8%</span>
+            </div>
+            <div class="ticker-item" data-asset="XRP">
+                <span class="asset-icon">💎</span>
+                <span class="asset-name">XRP</span>
+                <span class="asset-price">$0.89</span>
+                <span class="asset-change positive">▲ +5.2%</span>
+            </div>
+            <div class="ticker-item" data-asset="TRX">
+                <span class="asset-icon">🪙</span>
+                <span class="asset-name">TRON</span>
+                <span class="asset-price">$0.12</span>
+                <span class="asset-change positive">▲ +1.8%</span>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<style>
+.price-ticker-container {
+    background: var(--bg-secondary);
+    border-bottom: 1px solid var(--border-color);
+    padding: 8px 0;
+    overflow: hidden;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.price-ticker {
+    overflow: hidden;
+    white-space: nowrap;
+    position: relative;
+}
+
+.ticker-track {
+    display: inline-flex;
+    animation: tickerScroll 40s linear infinite;
+    width: max-content;
+}
+
+.ticker-track:hover {
+    animation-play-state: paused;
+}
+
+.ticker-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 24px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    border-right: 1px solid var(--border-color);
+}
+
+.asset-icon {
+    font-size: 18px;
+}
+
+.asset-name {
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.asset-price {
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.asset-change {
+    font-weight: 600;
+    font-size: 13px;
+}
+
+.asset-change.positive {
+    color: var(--accent-success, #10b981);
+}
+
+.asset-change.negative {
+    color: var(--accent-danger, #ef4444);
+}
+
+@keyframes tickerScroll {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+}
+
+@media (max-width: 768px) {
+    .ticker-item {
+        font-size: 12px;
+        padding: 0 12px;
+    }
+    .asset-icon {
+        font-size: 14px;
+    }
+}
+</style>
+
+<script>
+function updateTickerPrices() {
+    fetch('/api/prices/')
+        .then(response => response.json())
+        .then(data => {
+            document.querySelectorAll('.ticker-item').forEach(item => {
+                const asset = item.dataset.asset;
+                if (asset && data[asset]) {
+                    const priceEl = item.querySelector('.asset-price');
+                    if (priceEl) {
+                        priceEl.textContent = '$' + data[asset].price.toLocaleString();
+                    }
+                    const changeEl = item.querySelector('.asset-change');
+                    if (changeEl && data[asset].change !== undefined) {
+                        const change = data[asset].change;
+                        changeEl.textContent = (change >= 0 ? '▲ +' : '▼ ') + change.toFixed(1) + '%';
+                        changeEl.className = 'asset-change ' + (change >= 0 ? 'positive' : 'negative');
+                    }
+                }
+            });
+        })
+        .catch(err => console.log('Price update failed:', err));
+}
+
+// Update every 120 seconds
+setInterval(updateTickerPrices, 120000);
+</script>

@@ -1,0 +1,79 @@
+{% extends 'accounts/base.html' %}
+{% load static %}
+
+{% block title %}Withdrawal #{{ withdrawal.id }}{% endblock %}
+
+{% block content %}
+<div class="dashboard-container" style="max-width: 800px; margin: 0 auto;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px;">
+        <div>
+            <h1>Withdrawal #{{ withdrawal.id }}</h1>
+            <p style="color: var(--text-secondary-light);">
+                {{ withdrawal.created_at|date:"F j, Y, g:i a" }}
+            </p>
+        </div>
+        <a href="{% url 'accounts:withdrawal_history' %}" class="btn-secondary">← Back to History</a>
+    </div>
+
+    <div class="card" style="background: var(--bg-card-light); border-radius: 16px; border: 1px solid var(--border-color-light); padding: 24px;">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+            <div>
+                <p><strong>Status:</strong> 
+                    {% if withdrawal.status == 'COMPLETED' %}
+                        <span class="badge badge-success">Completed</span>
+                    {% elif withdrawal.status == 'PENDING' %}
+                        <span class="badge badge-warning">Pending</span>
+                    {% elif withdrawal.status == 'PROCESSING' %}
+                        <span class="badge badge-info">Processing</span>
+                    {% elif withdrawal.status == 'REJECTED' %}
+                        <span class="badge badge-danger">Rejected</span>
+                    {% elif withdrawal.status == 'CANCELLED' %}
+                        <span class="badge badge-neutral">Cancelled</span>
+                    {% endif %}
+                </p>
+                <p><strong>Amount:</strong> ${{ withdrawal.amount_usd|floatformat:2 }}</p>
+                <p><strong>Type:</strong> {{ withdrawal.get_withdrawal_type_display }}</p>
+            </div>
+            <div>
+                {% if withdrawal.withdrawal_type == 'CRYPTO' %}
+                    <p><strong>Crypto Type:</strong> {{ withdrawal.crypto_type|default:"N/A" }}</p>
+                    <p><strong>Destination Address:</strong> <code style="word-break: break-all;">{{ withdrawal.destination_address|default:"Not provided" }}</code></p>
+                {% else %}
+                    <p><strong>Card Percentage:</strong> {{ withdrawal.card_percentage }}%</p>
+                    <p><strong>Card Amount:</strong> ${{ withdrawal.card_amount|floatformat:2 }}</p>
+                {% endif %}
+                <p><strong>Transaction Hash:</strong> <code style="word-break: break-all;">{{ withdrawal.transaction_hash|default:"Not yet available" }}</code></p>
+            </div>
+        </div>
+        
+        {% if withdrawal.admin_notes %}
+        <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border-color-light);">
+            <p><strong>Admin Notes:</strong></p>
+            <p style="color: var(--text-secondary-light);">{{ withdrawal.admin_notes }}</p>
+        </div>
+        {% endif %}
+        
+        {% if withdrawal.rejected_reason %}
+        <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border-color-light);">
+            <p><strong>Rejection Reason:</strong></p>
+            <p style="color: var(--alert-color);">{{ withdrawal.rejected_reason }}</p>
+        </div>
+        {% endif %}
+        
+        <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border-color-light);">
+            <p style="font-size: 12px; color: var(--text-secondary-light);">
+                Created: {{ withdrawal.created_at|date:"Y-m-d H:i" }} | 
+                Updated: {{ withdrawal.updated_at|date:"Y-m-d H:i" }}
+            </p>
+        </div>
+    </div>
+</div>
+
+<style>
+    .badge-success { background: rgba(93, 174, 135, 0.15); color: #5dae87; padding: 4px 12px; border-radius: 20px; font-size: 12px; }
+    .badge-warning { background: rgba(217, 119, 89, 0.15); color: #d97759; padding: 4px 12px; border-radius: 20px; font-size: 12px; }
+    .badge-info { background: rgba(74, 144, 217, 0.15); color: #4a90d9; padding: 4px 12px; border-radius: 20px; font-size: 12px; }
+    .badge-neutral { background: rgba(156, 163, 175, 0.15); color: #9ca3af; padding: 4px 12px; border-radius: 20px; font-size: 12px; }
+    .badge-danger { background: rgba(239, 68, 68, 0.15); color: #ef4444; padding: 4px 12px; border-radius: 20px; font-size: 12px; }
+</style>
+{% endblock %}

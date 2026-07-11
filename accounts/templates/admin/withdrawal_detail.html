@@ -1,0 +1,124 @@
+{% extends 'admin/base_admin.html' %}
+
+{% block title %}Withdrawal #{{ withdrawal.id }}{% endblock %}
+{% block page_title %}Withdrawal #{{ withdrawal.id }}{% endblock %}
+{% block page_subtitle %}Review this withdrawal request{% endblock %}
+
+{% block content %}
+<div class="withdrawal-detail">
+    <!-- User Information -->
+    <div class="card">
+        <div class="card-header">
+            <h3>User Information</h3>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+            <div>
+                <p><strong>Username:</strong> {{ withdrawal.user.username }}</p>
+                <p><strong>Email:</strong> {{ withdrawal.user.email }}</p>
+            </div>
+            <div>
+                <p><strong>KYC Status:</strong> 
+                    {% with kyc=withdrawal.user.kyc %}
+                        {% if kyc.status == 'VERIFIED' %}
+                            <span class="badge badge-success">Verified</span>
+                        {% else %}
+                            <span class="badge badge-warning">{{ kyc.status }}</span>
+                        {% endif %}
+                    {% endwith %}
+                </p>
+                <p><strong>Created:</strong> {{ withdrawal.created_at|date:"F j, Y, g:i a" }}</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Withdrawal Details -->
+    <div class="card">
+        <div class="card-header">
+            <h3>Withdrawal Details</h3>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+            <div>
+                <p><strong>Amount:</strong> <strong style="font-size: 20px;">${{ withdrawal.amount_usd|floatformat:2 }}</strong></p>
+                <p><strong>Type:</strong> {{ withdrawal.get_withdrawal_type_display }}</p>
+                <p><strong>Status:</strong> 
+                    {% if withdrawal.status == 'PENDING' %}
+                        <span class="badge badge-warning">Pending</span>
+                    {% elif withdrawal.status == 'PROCESSING' %}
+                        <span class="badge badge-info">Processing</span>
+                    {% elif withdrawal.status == 'COMPLETED' %}
+                        <span class="badge badge-success">Completed</span>
+                    {% elif withdrawal.status == 'REJECTED' %}
+                        <span class="badge badge-neutral">Rejected</span>
+                    {% endif %}
+                </p>
+            </div>
+            <div>
+                {% if withdrawal.withdrawal_type == 'CRYPTO' %}
+                    <p><strong>Crypto Type:</strong> {{ withdrawal.crypto_type }}</p>
+                    <p><strong>Destination Address:</strong></p>
+                    <code style="word-break: break-all; background: var(--bg-secondary); padding: 8px; border-radius: 4px; display: block;">
+                        {{ withdrawal.destination_address }}
+                    </code>
+                {% else %}
+                    <p><strong>Card Percentage:</strong> {{ withdrawal.card_percentage }}%</p>
+                    <p><strong>Card Amount:</strong> ${{ withdrawal.card_amount|floatformat:2 }}</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Admin Actions -->
+    <div class="card">
+        <div class="card-header">
+            <h3>Admin Actions</h3>
+        </div>
+        
+        {% if withdrawal.status == 'PENDING' %}
+        <form method="post">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label>Transaction Hash (TXID) - <em>Optional for approval</em></label>
+                <input type="text" name="transaction_hash" placeholder="Enter TXID after processing">
+            </div>
+            
+            <div class="form-group">
+                <label>Rejection Reason - <em>Required for rejection</em></label>
+                <input type="text" name="rejection_reason" placeholder="e.g., Insufficient balance, Invalid address">
+            </div>
+            
+            <div style="display: flex; gap: 12px;">
+                <button type="submit" name="action" value="approve" class="btn-primary">
+                    <i class="fas fa-check"></i> Approve & Process
+                </button>
+                <button type="submit" name="action" value="reject" class="btn-danger">
+                    <i class="fas fa-times"></i> Reject
+                </button>
+                <a href="{% url 'admin_tools:withdrawal_list' %}" class="btn-secondary">← Back</a>
+            </div>
+        </form>
+        {% else %}
+        <div style="text-align: center; padding: 20px;">
+            <p>This withdrawal has been <strong>{{ withdrawal.status|lower }}</strong>.</p>
+            {% if withdrawal.processed_by %}
+                <p>Processed by: {{ withdrawal.processed_by.username }}</p>
+            {% endif %}
+            {% if withdrawal.processed_at %}
+                <p>Processed at: {{ withdrawal.processed_at|date:"F j, Y, g:i a" }}</p>
+            {% endif %}
+            <a href="{% url 'admin_tools:withdrawal_list' %}" class="btn-secondary" style="margin-top: 12px;">← Back to List</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+    .withdrawal-detail .card {
+        margin-bottom: 24px;
+    }
+    .badge-success { background: rgba(93, 174, 135, 0.15); color: #5dae87; padding: 4px 12px; border-radius: 20px; font-size: 12px; }
+    .badge-warning { background: rgba(217, 119, 89, 0.15); color: #d97759; padding: 4px 12px; border-radius: 20px; font-size: 12px; }
+    .badge-info { background: rgba(74, 144, 217, 0.15); color: #4a90d9; padding: 4px 12px; border-radius: 20px; font-size: 12px; }
+    .badge-neutral { background: rgba(156, 163, 175, 0.15); color: #9ca3af; padding: 4px 12px; border-radius: 20px; font-size: 12px; }
+</style>
+{% endblock %}

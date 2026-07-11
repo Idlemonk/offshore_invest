@@ -1,0 +1,33 @@
+{% extends 'accounts/emails/base_email.html' %}
+
+{% block content %}
+<h2>KYC Verification Needs Attention</h2>
+
+<p>Dear {{ first_name }},</p>
+
+<p>Your KYC verification was <strong>not approved</strong> for the following reason:</p>
+
+<div class="highlight-box">
+    <p style="margin: 0; font-weight: 600;">Reason: {{ reason }}</p>
+    {% if details %}
+    <p style="margin: 8px 0 0; font-size: 14px;">{{ details }}</p>
+    {% endif %}
+</div>
+
+<p>To resolve this:</p>
+<ol>
+    <li>Log in to your account</li>
+    <li>Go to the KYC section</li>
+    <li>Upload clearer, valid documents</li>
+    <li>Resubmit for verification</li>
+</ol>
+
+<p style="text-align: center; margin: 30px 0;">
+    <a href="{{ site_url }}{% url 'accounts:kyc_retry' %}" class="button">Retry KYC →</a>
+</p>
+
+<p>If you need assistance, please contact our support team.</p>
+
+<p>Best regards,<br>
+<strong>Offshore Investment Team</strong></p>
+{% endblock %}

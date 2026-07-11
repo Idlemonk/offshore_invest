@@ -1,0 +1,116 @@
+{% extends 'accounts/base.html' %}
+{% load static %}
+
+{% block title %}Reviews{% endblock %}
+
+{% block content %}
+<div class="page-container" style="max-width: 900px; margin: 0 auto; padding: 40px 20px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; margin-bottom: 32px;">
+        <div>
+            <h1 style="font-size: 40px; margin-bottom: 4px;">Hear Our Customers</h1>
+            <p style="color: var(--text-secondary-light);">Real stories from real investors</p>
+        </div>
+        {% if user.is_authenticated %}
+        <button class="btn-primary" onclick="document.getElementById('reviewForm').style.display = 'block'">
+            <i class="fas fa-pen"></i> Write a Review
+        </button>
+        {% endif %}
+    </div>
+    
+    <!-- Review Form (Hidden by default) -->
+    {% if user.is_authenticated %}
+    <div id="reviewForm" style="display: none; background: var(--bg-card-light); padding: 24px; border-radius: 12px; border: 1px solid var(--border-color-light); margin-bottom: 32px;">
+        <form method="post" action="{% url 'accounts:submit_review' %}">
+            {% csrf_token %}
+            <div class="form-group">
+                <label>Rating *</label>
+                <select name="rating" required>
+                    <option value="5">⭐⭐⭐⭐⭐ - Excellent</option>
+                    <option value="4">⭐⭐⭐⭐ - Good</option>
+                    <option value="3">⭐⭐⭐ - Average</option>
+                    <option value="2">⭐⭐ - Below Average</option>
+                    <option value="1">⭐ - Poor</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Title *</label>
+                <input type="text" name="title" required placeholder="e.g., Great Investment Platform">
+            </div>
+            <div class="form-group">
+                <label>Your Review *</label>
+                <textarea name="review" rows="4" required placeholder="Share your experience..."></textarea>
+            </div>
+            <div class="form-group">
+                <label>
+                    <input type="checkbox" name="is_anonymous"> Post as Anonymous
+                </label>
+            </div>
+            <button type="submit" class="btn-primary">Submit Review</button>
+            <button type="button" class="btn-secondary" onclick="document.getElementById('reviewForm').style.display = 'none'">Cancel</button>
+        </form>
+    </div>
+    {% endif %}
+    
+    <!-- Stats -->
+    {% if total_reviews > 0 %}
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 32px;">
+        <div style="background: var(--bg-card-light); padding: 20px; border-radius: 12px; text-align: center; border: 1px solid var(--border-color-light);">
+            <div style="font-size: 36px; font-weight: 700; color: var(--primary-color);">{{ avg_rating|floatformat:1 }}</div>
+            <div style="font-size: 20px;">⭐</div>
+            <div style="color: var(--text-secondary-light);">Average Rating</div>
+        </div>
+        <div style="background: var(--bg-card-light); padding: 20px; border-radius: 12px; text-align: center; border: 1px solid var(--border-color-light);">
+            <div style="font-size: 36px; font-weight: 700; color: var(--secondary-color);">{{ total_reviews }}</div>
+            <div style="color: var(--text-secondary-light);">Total Reviews</div>
+        </div>
+    </div>
+    
+    <!-- Reviews List -->
+    <div style="display: grid; gap: 16px;">
+        {% for review in reviews %}
+        <div style="background: var(--bg-card-light); padding: 20px; border-radius: 12px; border: 1px solid var(--border-color-light);">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap;">
+                <div>
+                    <div style="font-size: 16px;">
+                        {% for i in "12345"|make_list %}
+                            {% if forloop.counter <= review.rating %}⭐{% else %}☆{% endif %}
+                        {% endfor %}
+                    </div>
+                    <h3 style="margin: 4px 0;">{{ review.title }}</h3>
+                    <p style="color: var(--text-secondary-light); font-size: 14px;">
+                        {% if review.is_anonymous %}
+                            Anonymous Investor
+                        {% else %}
+                            {{ review.user.username }}
+                        {% endif %}
+                        • {{ review.created_at|date:"F j, Y" }}
+                    </p>
+                </div>
+                {% if review.featured %}
+                <span style="background: rgba(255, 209, 0, 0.15); color: #FFD100; padding: 2px 12px; border-radius: 20px; font-size: 12px;">⭐ Featured</span>
+                {% endif %}
+            </div>
+            <p style="color: var(--text-secondary-light); margin-top: 12px;">{{ review.review }}</p>
+            {% if review.roi_achieved %}
+            <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border-color-light); font-size: 14px; color: var(--secondary-color);">
+                📈 Return: {{ review.roi_achieved }}% • Duration: {{ review.duration_months }} months
+            </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div style="text-align: center; padding: 60px; background: var(--bg-card-light); border-radius: 12px;">
+        <div style="font-size: 48px; margin-bottom: 16px;">💬</div>
+        <h3>No Reviews Yet</h3>
+        <p style="color: var(--text-secondary-light);">Be the first to share your experience!</p>
+        {% if user.is_authenticated %}
+        <button class="btn-primary" onclick="document.getElementById('reviewForm').style.display = 'block'" style="margin-top: 16px;">
+            Write a Review
+        </button>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+

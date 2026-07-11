@@ -20,24 +20,26 @@
                 </a>
                 <a href="{% url 'accounts:kyc_status' %}" class="sidebar-item">
                     <i class="fas fa-id-card"></i> KYC Status
-                    {% if kyc_status != 'VERIFIED' %}
-                    <span class="badge-warning" style="margin-left: auto; font-size: 10px;">Pending</span>
-                    {% endif %}
                 </a>
-                <a href="#" class="sidebar-item" onclick="showComingSoon('portfolio')">
-                    <i class="fas fa-chart-pie"></i> Portfolio
-                    <span class="coming-soon-badge">Soon</span>
+                <a href="{% url 'accounts:plans' %}" class="sidebar-item">
+                    <i class="fas fa-chart-line"></i> Investment Plans
+                </a>
+                <a href="{% url 'accounts:withdrawal' %}" class="sidebar-item">
+                    <i class="fas fa-money-bill-wave"></i> Withdraw
+                </a>
+                <a href="{% url 'accounts:reviews' %}" class="sidebar-item">
+                    <i class="fas fa-star"></i> Reviews
                 </a>
                 <a href="#" class="sidebar-item" onclick="showComingSoon('swap')">
                     <i class="fas fa-exchange-alt"></i> Swap
                     <span class="coming-soon-badge">Soon</span>
                 </a>
-                <a href="#" class="sidebar-item" onclick="showComingSoon('withdraw')">
-                    <i class="fas fa-money-bill-wave"></i> Withdraw
-                    <span class="coming-soon-badge">Soon</span>
-                </a>
                 <a href="#" class="sidebar-item" onclick="showComingSoon('card')">
                     <i class="fas fa-credit-card"></i> ATM Card
+                    <span class="coming-soon-badge">Soon</span>
+                </a>
+                <a href="#" class="sidebar-item" onclick="showComingSoon('profile')">
+                    <i class="fas fa-user"></i> Profile
                     <span class="coming-soon-badge">Soon</span>
                 </a>
             </nav>

@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/4.2/ref/settings/
 """
 
 from pathlib import Path
+import os
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -36,6 +37,7 @@ INSTALLED_APPS = [
     'django.contrib.contenttypes',
     'django.contrib.sessions',
     'django.contrib.messages',
+    'django.contrib.sites',
     'django.contrib.staticfiles',
     #'investments',
     #'accounts',
@@ -140,7 +142,15 @@ LOGIN_URL = 'accounts:login'
 LOGIN_REDIRECT_URL = 'accounts:homepage'
 LOGOUT_REDIRECT_URL = 'accounts:homepage'
 
+# Email Settings
+EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+EMAIL_HOST = 'smtp.sendgrid.net'  # Or your SMTP provider
+EMAIL_PORT = 587
+EMAIL_USE_TLS = True
+EMAIL_HOST_USER = 'apikey'  # SendGrid uses 'apikey' as username
+EMAIL_HOST_PASSWORD = os.environ.get('SENDGRID_API_KEY', '')
+DEFAULT_FROM_EMAIL = 'noreply@offshoreinvestment.com' #Company email
+
 SITE_URL = 'http://127.0.0.1:8000'  # For development
 #Whenever i go live, i have to change SITE_URL = 'https://www.offshoreinvestment.com'
-DEFAULT_FROM_EMAIL = 'noreply@offshoreinvestment.com' #Company email
-EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'  # For development, emails print to console
+SITE_ID = 1

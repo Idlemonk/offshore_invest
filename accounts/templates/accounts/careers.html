@@ -1,0 +1,70 @@
+{% extends 'accounts/base.html' %}
+{% load static %}
+
+{% block title %}Careers{% endblock %}
+
+{% block content %}
+<div class="page-container" style="max-width: 900px; margin: 0 auto; padding: 40px 20px;">
+    <h1 style="font-size: 40px; margin-bottom: 8px;">Careers at Offshore Investment</h1>
+    <p style="color: var(--text-secondary-light); margin-bottom: 32px;">Join us in building the future of investment</p>
+    
+    {% if positions %}
+        <div style="display: grid; gap: 16px;">
+            {% for position in positions %}
+            <div style="background: var(--bg-card-light); padding: 24px; border-radius: 12px; border: 1px solid var(--border-color-light);">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap;">
+                    <div>
+                        <h3 style="font-size: 18px;">{{ position.title }}</h3>
+                        <p style="color: var(--text-secondary-light); font-size: 14px;">
+                            {{ position.department }} • {{ position.location }}
+                        </p>
+                        {% if position.salary_range %}
+                        <p style="color: var(--text-secondary-light); font-size: 14px; margin-top: 4px;">
+                            💰 {{ position.salary_range }}
+                        </p>
+                        {% endif %}
+                    </div>
+                    <span style="display: inline-block; background: rgba(93, 174, 135, 0.15); color: #5dae87; padding: 4px 12px; border-radius: 20px; font-size: 12px;">
+                        Open
+                    </span>
+                </div>
+                
+                <div style="margin-top: 12px;">
+                    <p style="color: var(--text-secondary-light);">{{ position.description|truncatechars:200 }}</p>
+                </div>
+                
+                <div style="margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border-color-light); display: flex; gap: 12px;">
+                    <a href="#" class="btn-secondary btn-sm" onclick="alert('Apply functionality coming soon! Please email careers@offshoreinvestment.com')">
+                        Apply Now
+                    </a>
+                    <button class="btn-secondary btn-sm" onclick="this.nextElementSibling.style.display = this.nextElementSibling.style.display === 'none' ? 'block' : 'none'">
+                        View Details
+                    </button>
+                    <div style="display: none; margin-top: 12px; width: 100%;">
+                        <h4>Requirements:</h4>
+                        <p style="color: var(--text-secondary-light);">{{ position.requirements }}</p>
+                        {% if position.responsibilities %}
+                        <h4 style="margin-top: 12px;">Responsibilities:</h4>
+                        <p style="color: var(--text-secondary-light);">{{ position.responsibilities }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div style="text-align: center; padding: 60px; background: var(--bg-card-light); border-radius: 12px;">
+            <div style="font-size: 48px; margin-bottom: 16px;">🔍</div>
+            <h3>No Open Positions</h3>
+            <p style="color: var(--text-secondary-light); margin-top: 8px;">We don't have any open positions right now.</p>
+            <p style="color: var(--text-secondary-light);">Check back later or follow us for updates.</p>
+        </div>
+    {% endif %}
+    
+    <div style="margin-top: 40px; padding-top: 40px; border-top: 1px solid var(--border-color-light); text-align: center;">
+        <h3>Don't see the right role?</h3>
+        <p style="color: var(--text-secondary-light); margin-bottom: 16px;">We're always interested in meeting talented individuals.</p>
+        <a href="{% url 'accounts:contact' %}" class="btn-secondary">Send us your resume →</a>
+    </div>
+</div>
+{% endblock %}

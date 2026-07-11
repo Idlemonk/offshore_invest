@@ -14,6 +14,7 @@ from accounts.admin_tools import (
     user_manager,
     price_manager,
     feedback,
+    withdrawal_approver,
 )
 
 app_name = 'admin_tools'
@@ -101,4 +102,8 @@ urlpatterns = [
     path('feedback/<int:feedback_id>/', feedback.feedback_detail, name='feedback_detail'),
     path('feedback/bulk-action/', feedback.feedback_bulk_action, name='feedback_bulk_action'),
 
+    # Admin withdrawal Management
+    path('withdrawals/', withdrawal_approver.withdrawal_list, name='withdrawal_list'),
+    path('withdrawals/<int:withdrawal_id>/', withdrawal_approver.withdrawal_detail, name='withdrawal_detail'),
 ]
+

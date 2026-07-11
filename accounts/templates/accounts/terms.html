@@ -1,0 +1,86 @@
+{% extends 'accounts/base.html' %}
+{% load static %}
+
+{% block title %}Terms of Service{% endblock %}
+
+{% block content %}
+<div class="page-container" style="max-width: 900px; margin: 0 auto; padding: 40px 20px;">
+    <h1 style="font-size: 40px; margin-bottom: 8px;">Terms of Service</h1>
+    <p style="color: var(--text-secondary-light); margin-bottom: 32px;">Last updated: June 2026</p>
+    
+    <div class="legal-content" style="line-height: 1.8; color: var(--text-secondary-light);">
+        <section style="margin-bottom: 32px;">
+            <h2 style="color: var(--text-primary);">1. Acceptance of Terms</h2>
+            <p>By using Offshore Investment, you agree to these Terms of Service. If you do not agree, please do not use our platform.</p>
+        </section>
+        
+        <section style="margin-bottom: 32px;">
+            <h2 style="color: var(--text-primary);">2. Eligibility</h2>
+            <ul style="margin-left: 20px;">
+                <li>You must be at least 18 years old to use our platform</li>
+                <li>You must have the legal capacity to enter into a binding agreement</li>
+                <li>You must not be on any sanctions or prohibited lists</li>
+                <li>KYC verification is required for all investors</li>
+            </ul>
+        </section>
+        
+        <section style="margin-bottom: 32px;">
+            <h2 style="color: var(--text-primary);">3. Account Registration</h2>
+            <ul style="margin-left: 20px;">
+                <li>Provide accurate and complete information</li>
+                <li>Keep your login credentials secure</li>
+                <li>Notify us immediately of any unauthorized access</li>
+                <li>You are responsible for all activity on your account</li>
+            </ul>
+        </section>
+        
+        <section style="margin-bottom: 32px;">
+            <h2 style="color: var(--text-primary);">4. Investment Rules</h2>
+            <ul style="margin-left: 20px;">
+                <li>All investments are subject to KYC verification</li>
+                <li>Minimum investment is $50</li>
+                <li>Investments are subject to lock-up periods based on plan selected</li>
+                <li>Early withdrawal fees may apply</li>
+                <li>Returns are not guaranteed</li>
+            </ul>
+        </section>
+        
+        <section style="margin-bottom: 32px;">
+            <h2 style="color: var(--text-primary);">5. Withdrawals</h2>
+            <ul style="margin-left: 20px;">
+                <li>Withdrawals are subject to KYC verification</li>
+                <li>Minimum withdrawal is $10</li>
+                <li>ATM card withdrawals are limited to 40% of portfolio value</li>
+                <li>Processing times vary by withdrawal method</li>
+                <li>Fees may apply for certain withdrawal methods</li>
+            </ul>
+        </section>
+        
+        <section style="margin-bottom: 32px;">
+            <h2 style="color: var(--text-primary);">6. Fees</h2>
+            <ul style="margin-left: 20px;">
+                <li>Swap fees: 0.1% – 0.6% based on amount</li>
+                <li>ATM Card annual fee: $4.99/month</li>
+                <li>Early withdrawal fees: Up to 5%</li>
+                <li>Withdrawal fees: 0.5% (crypto), 1% (card)</li>
+                <li>All fees are disclosed before you confirm a transaction</li>
+            </ul>
+        </section>
+        
+        <section style="margin-bottom: 32px;">
+            <h2 style="color: var(--text-primary);">7. Termination</h2>
+            <ul style="margin-left: 20px;">
+                <li>We may terminate or suspend your account if you violate these terms</li>
+                <li>You may close your account at any time</li>
+                <li>Upon termination, any remaining funds will be returned after verification</li>
+            </ul>
+        </section>
+        
+        <section>
+            <h2 style="color: var(--text-primary);">8. Contact</h2>
+            <p>For questions about these terms, contact us at:</p>
+            <p><strong>Email:</strong> legal@offshoreinvestment.com</p>
+        </section>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,161 @@
+{% extends 'accounts/base.html' %}
+{% load static %}
+
+{% block title %}Withdraw Funds{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-grid">
+        <!-- Sidebar -->
+        <aside class="dashboard-sidebar">
+            <nav class="sidebar-nav">
+                <a href="{% url 'accounts:dashboard' %}" class="sidebar-item">
+                    <i class="fas fa-tachometer-alt"></i> Overview
+                </a>
+                <a href="{% url 'accounts:buy' %}" class="sidebar-item">
+                    <i class="fas fa-shopping-cart"></i> Buy
+                </a>
+                <a href="{% url 'accounts:order_list' %}" class="sidebar-item">
+                    <i class="fas fa-box"></i> My Orders
+                </a>
+                <a href="{% url 'accounts:kyc_status' %}" class="sidebar-item">
+                    <i class="fas fa-id-card"></i> KYC Status
+                </a>
+                <a href="{% url 'accounts:withdrawal' %}" class="sidebar-item active">
+                    <i class="fas fa-money-bill-wave"></i> Withdraw
+                </a>
+                <a href="#" class="sidebar-item" onclick="showComingSoon('swap')">
+                    <i class="fas fa-exchange-alt"></i> Swap
+                    <span class="coming-soon-badge">Soon</span>
+                </a>
+                <a href="#" class="sidebar-item" onclick="showComingSoon('card')">
+                    <i class="fas fa-credit-card"></i> ATM Card
+                    <span class="coming-soon-badge">Soon</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="dashboard-main">
+            <div class="dashboard-topbar">
+                <div class="topbar-title">
+                    <h1>Withdraw Funds</h1>
+                    <p>Withdraw to your crypto wallet or load to ATM card</p>
+                </div>
+            </div>
+
+            <!-- Portfolio Summary -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-card-header">
+                        <span>Total Portfolio Value</span>
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="stat-card-value">${{ total_value|floatformat:2 }}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card-header">
+                        <span>Withdrawal Limit (Daily)</span>
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="stat-card-value">${{ daily_limit|floatformat:2 }}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card-header">
+                        <span>Card Load Limit (40%)</span>
+                        <i class="fas fa-credit-card"></i>
+                    </div>
+                    <div class="stat-card-value">${{ card_max|floatformat:2 }}</div>
+                </div>
+            </div>
+
+            <!-- Withdrawal Form -->
+            <div class="card" style="background: var(--bg-card-light); border-radius: 16px; border: 1px solid var(--border-color-light); padding: 24px;">
+                <h3 style="margin-bottom: 20px;">Request Withdrawal</h3>
+                
+                <form method="post" action="{% url 'accounts:create_withdrawal' %}">
+                    {% csrf_token %}
+                    
+                    <div class="form-group">
+                        <label>Withdrawal Type</label>
+                        <select name="withdrawal_type" id="withdrawalType" required onchange="toggleWithdrawalFields()">
+                            <option value="CRYPTO">Crypto Wallet</option>
+                            <option value="CARD">ATM Card</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Amount (USD)</label>
+                        <input type="number" name="amount_usd" step="10" min="{{ min_withdrawal|floatformat:0 }}" max="{{ max_withdrawal|floatformat:0 }}" required>
+                        <small style="color: var(--text-secondary-light);">Min: ${{ min_withdrawal|floatformat:0 }} | Max: ${{ max_withdrawal|floatformat:0 }}</small>
+                    </div>
+                    
+                    <!-- Crypto Wallet Fields -->
+                    <div id="cryptoFields" style="display: none;">
+                        <div class="form-group">
+                            <label>Crypto Type</label>
+                            <select name="crypto_type" required>
+                                <option value="BTC">Bitcoin (BTC)</option>
+                                <option value="ETH">Ethereum (ETH)</option>
+                                <option value="USDT">USDT</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Destination Address</label>
+                            <input type="text" name="destination_address" placeholder="Enter your wallet address">
+                            <small style="color: var(--text-secondary-light);">Make sure this address supports the selected crypto type</small>
+                        </div>
+                        {% if wallet_addresses %}
+                        <div class="form-group">
+                            <label>Or select saved address</label>
+                            <select name="saved_address" onchange="document.querySelector('input[name=destination_address]').value = this.value">
+                                <option value="">-- Select saved address --</option>
+                                {% for addr in wallet_addresses %}
+                                <option value="{{ addr.address }}">{{ addr.label|default:addr.address|slice:":20" }}... ({{ addr.crypto_type }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- ATM Card Fields -->
+                    <div id="cardFields" style="display: none;">
+                        <div class="form-group">
+                            <label>Card Load Amount</label>
+                            <input type="number" name="card_amount" step="10" min="10" max="{{ card_max|floatformat:0 }}" readonly>
+                            <small style="color: var(--text-secondary-light);">Maximum 40% of portfolio (${% widthratio card_max 1 100 %})</small>
+                        </div>
+                        <div class="highlight-box" style="background: rgba(255, 209, 0, 0.1); padding: 16px; border-radius: 8px;">
+                            <p style="margin: 0; font-size: 14px;">
+                                <i class="fas fa-info-circle"></i> 
+                                Funds will be loaded to your ATM card. 
+                                Max: 40% of portfolio value (${% widthratio card_max 1 100 %})
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn-primary" style="width: 100%; padding: 14px; margin-top: 20px;">
+                        <i class="fas fa-paper-plane"></i> Request Withdrawal
+                    </button>
+                </form>
+            </div>
+
+            <!-- Withdrawal History Link -->
+            <div style="text-align: center; margin-top: 24px;">
+                <a href="{% url 'accounts:withdrawal_history' %}" class="btn-secondary">View Withdrawal History →</a>
+            </div>
+        </main>
+    </div>
+</div>
+
+<script>
+    function toggleWithdrawalFields() {
+        const type = document.getElementById('withdrawalType').value;
+        document.getElementById('cryptoFields').style.display = type === 'CRYPTO' ? 'block' : 'none';
+        document.getElementById('cardFields').style.display = type === 'CARD' ? 'block' : 'none';
+    }
+    
+    // Initialize on load
+    document.addEventListener('DOMContentLoaded', toggleWithdrawalFields);
+</script>
+{% endblock %}

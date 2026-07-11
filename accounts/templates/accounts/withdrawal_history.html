@@ -1,0 +1,91 @@
+{% extends 'accounts/base.html' %}
+{% load static %}
+
+{% block title %}Withdrawal History{% endblock %}
+
+{% block content %}
+<div class="dashboard-container" style="max-width: 1000px; margin: 0 auto;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px;">
+        <div>
+            <h1>Withdrawal History</h1>
+            <p style="color: var(--text-secondary-light);">Track all your withdrawal requests</p>
+        </div>
+        <a href="{% url 'accounts:withdrawal' %}" class="btn-primary">
+            <i class="fas fa-plus"></i> New Withdrawal
+        </a>
+    </div>
+
+    {% if withdrawals %}
+        {% for withdrawal in withdrawals %}
+        <div class="withdrawal-card" style="background: var(--bg-card-light); border-radius: 16px; border: 1px solid var(--border-color-light); padding: 20px; margin-bottom: 16px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
+                <div>
+                    <h3 style="font-size: 16px;">#{{ withdrawal.id }} - {{ withdrawal.get_withdrawal_type_display }}</h3>
+                    <p style="font-size: 14px; color: var(--text-secondary-light);">
+                        {{ withdrawal.created_at|date:"F j, Y, g:i a" }}
+                    </p>
+                </div>
+                <div>
+                    {% if withdrawal.status == 'COMPLETED' %}
+                        <span class="badge badge-success">Completed</span>
+                    {% elif withdrawal.status == 'PENDING' %}
+                        <span class="badge badge-warning">Pending</span>
+                    {% elif withdrawal.status == 'PROCESSING' %}
+                        <span class="badge badge-info">Processing</span>
+                    {% elif withdrawal.status == 'REJECTED' %}
+                        <span class="badge badge-danger">Rejected</span>
+                    {% elif withdrawal.status == 'CANCELLED' %}
+                        <span class="badge badge-neutral">Cancelled</span>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border-color-light);">
+                <div>
+                    <small style="color: var(--text-secondary-light);">Amount</small>
+                    <p><strong>${{ withdrawal.amount_usd|floatformat:2 }}</strong></p>
+                </div>
+                <div>
+                    <small style="color: var(--text-secondary-light);">Destination</small>
+                    <p>
+                        {% if withdrawal.withdrawal_type == 'CRYPTO' %}
+                            {{ withdrawal.crypto_type|default:'N/A' }}
+                        {% else %}
+                            ATM Card ({{ withdrawal.card_percentage }}%)
+                        {% endif %}
+                    </p>
+                </div>
+                <div>
+                    <small style="color: var(--text-secondary-light);">TXID</small>
+                    <p style="font-size: 12px; word-break: break-all;">
+                        {{ withdrawal.transaction_hash|default:"—" }}
+                    </p>
+                </div>
+            </div>
+            
+            <div style="margin-top: 12px;">
+                <a href="{% url 'accounts:withdrawal_detail' withdrawal.id %}" class="btn-secondary btn-sm">View Details</a>
+                {% if withdrawal.status == 'PENDING' %}
+                    <a href="{% url 'accounts:cancel_withdrawal' withdrawal.id %}" class="btn-danger btn-sm" onclick="return confirm('Are you sure you want to cancel this withdrawal?')">Cancel</a>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div style="text-align: center; padding: 60px; background: var(--bg-card-light); border-radius: 16px;">
+            <i class="fas fa-history" style="font-size: 48px; color: var(--text-secondary-light); margin-bottom: 16px; display: block;"></i>
+            <h3>No withdrawals yet</h3>
+            <p style="color: var(--text-secondary-light); margin-bottom: 20px;">You haven't made any withdrawal requests</p>
+            <a href="{% url 'accounts:withdrawal' %}" class="btn-primary">Request Withdrawal</a>
+        </div>
+    {% endif %}
+</div>
+
+<style>
+    .badge-success { background: rgba(93, 174, 135, 0.15); color: #5dae87; padding: 4px 12px; border-radius: 20px; font-size: 12px; }
+    .badge-warning { background: rgba(217, 119, 89, 0.15); color: #d97759; padding: 4px 12px; border-radius: 20px; font-size: 12px; }
+    .badge-info { background: rgba(74, 144, 217, 0.15); color: #4a90d9; padding: 4px 12px; border-radius: 20px; font-size: 12px; }
+    .badge-neutral { background: rgba(156, 163, 175, 0.15); color: #9ca3af; padding: 4px 12px; border-radius: 20px; font-size: 12px; }
+    .badge-danger { background: rgba(239, 68, 68, 0.15); color: #ef4444; padding: 4px 12px; border-radius: 20px; font-size: 12px; }
+</style>
+{% endblock %}

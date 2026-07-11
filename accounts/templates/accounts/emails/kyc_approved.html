@@ -1,0 +1,28 @@
+{% extends 'accounts/emails/base_email.html' %}
+
+{% block content %}
+<h2>Congratulations, {{ first_name }}! ✅</h2>
+
+<p>Your KYC verification has been <strong>approved</strong>!</p>
+
+<p>You now have full access to all investment features:</p>
+<ul>
+    <li>💰 Invest in Bitcoin, Gold, and Tesla</li>
+    <li>💳 Request your ATM card (up to 40% of portfolio)</li>
+    <li>📈 Track your portfolio performance</li>
+    <li>🏦 Withdraw your funds anytime</li>
+</ul>
+
+<div class="highlight-box">
+    <p style="margin: 0;"><strong>Your verification expires:</strong> {{ user.kyc.expires_at|date:"F j, Y" }}</p>
+</div>
+
+<p style="text-align: center; margin: 30px 0;">
+    <a href="{{ site_url }}{% url 'accounts:dashboard' %}" class="button">Go to Dashboard →</a>
+</p>
+
+<p>Thank you for trusting us with your investment journey!</p>
+
+<p>Best regards,<br>
+<strong>Offshore Investment Team</strong></p>
+{% endblock %}

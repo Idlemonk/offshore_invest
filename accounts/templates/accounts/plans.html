@@ -1,0 +1,83 @@
+{% extends 'accounts/base.html' %}
+{% load static %}
+
+{% block title %}Investment Plans{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div style="text-align: center; margin-bottom: 48px;">
+        <h1 style="font-size: 40px;">Choose Your Investment Plan</h1>
+        <p style="color: var(--text-secondary-light); font-size: 18px; max-width: 600px; margin: 16px auto;">
+            Select the plan that best fits your investment goals and risk tolerance
+        </p>
+    </div>
+
+    <!-- Plans Grid -->
+    <div class="plans-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px;">
+        {% for plan in plans %}
+        <div class="plan-card" style="background: var(--bg-card-light); border-radius: 16px; border: 2px solid var(--border-color-light); overflow: hidden; transition: all 0.3s;">
+            <div style="padding: 24px; text-align: center; border-bottom: 1px solid var(--border-color-light);">
+                <div style="font-size: 40px; margin-bottom: 12px;">
+                    {% if plan.type == 'BASIC' %}🌟
+                    {% elif plan.type == 'STANDARD' %}⭐
+                    {% else %}🏆
+                    {% endif %}
+                </div>
+                <h2 style="font-size: 24px;">{{ plan.display_name }}</h2>
+                {% if plan.badge %}
+                <span style="display: inline-block; background: rgba(255, 209, 0, 0.15); color: #FFD100; padding: 2px 12px; border-radius: 20px; font-size: 12px; margin-top: 4px;">
+                    {{ plan.badge }}
+                </span>
+                {% endif %}
+                <p style="color: var(--text-secondary-light); margin-top: 12px; font-size: 14px;">{{ plan.description|default:"Invest with confidence" }}</p>
+            </div>
+            
+            <div style="padding: 24px;">
+                <div style="text-align: center; margin-bottom: 20px;">
+                    <div style="font-size: 32px; font-weight: 700; color: var(--primary-color);">
+                        {{ plan.expected_roi }}% <small style="font-size: 14px; font-weight: 400; color: var(--text-secondary-light);">Annual ROI</small>
+                    </div>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px;">
+                    <div style="text-align: center; background: var(--bg-secondary-light); padding: 12px; border-radius: 8px;">
+                        <small style="color: var(--text-secondary-light);">Min Investment</small>
+                        <p style="font-weight: 600; margin: 4px 0 0;">${{ plan.min_investment|floatformat:0 }}</p>
+                    </div>
+                    <div style="text-align: center; background: var(--bg-secondary-light); padding: 12px; border-radius: 8px;">
+                        <small style="color: var(--text-secondary-light);">Lock Period</small>
+                        <p style="font-weight: 600; margin: 4px 0 0;">{{ plan.min_lock_months }} months</p>
+                    </div>
+                    <div style="text-align: center; background: var(--bg-secondary-light); padding: 12px; border-radius: 8px;">
+                        <small style="color: var(--text-secondary-light);">Card Fee</small>
+                        <p style="font-weight: 600; margin: 4px 0 0;">${{ plan.card_fee }}/mo</p>
+                    </div>
+                    <div style="text-align: center; background: var(--bg-secondary-light); padding: 12px; border-radius: 8px;">
+                        <small style="color: var(--text-secondary-light);">Early Withdrawal</small>
+                        <p style="font-weight: 600; margin: 4px 0 0;">{{ plan.early_withdrawal_fee }}%</p>
+                    </div>
+                </div>
+                
+                <a href="{% url 'accounts:plan_details' plan.type %}" class="btn-primary" style="display: block; text-align: center; padding: 14px;">
+                    Learn More →
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    <!-- KYC Reminder -->
+    {% if not has_kyc and user.is_authenticated %}
+    <div style="margin-top: 40px; background: rgba(255, 209, 0, 0.1); border-radius: 12px; padding: 20px; text-align: center; border: 1px solid rgba(255, 209, 0, 0.3);">
+        <p><strong>⚠️ KYC Required</strong></p>
+        <p style="color: var(--text-secondary-light); margin: 8px 0;">Complete your KYC verification to subscribe to any investment plan.</p>
+        <a href="{% url 'accounts:kyc_wizard' %}" class="btn-primary">Complete KYC Now</a>
+    </div>
+    {% elif not user.is_authenticated %}
+    <div style="margin-top: 40px; background: rgba(74, 144, 217, 0.1); border-radius: 12px; padding: 20px; text-align: center;">
+        <p>Already have an account? <a href="{% url 'accounts:login' %}" style="color: var(--primary-color);">Login</a> to view personalized plans.</p>
+        <p style="color: var(--text-secondary-light); margin-top: 8px;">New user? <a href="{% url 'accounts:signup' %}" style="color: var(--primary-color);">Sign up</a> to start investing.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

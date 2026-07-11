@@ -510,6 +510,9 @@
                 <a href="{% url 'admin_tools:schema_viewer' %}" class="nav-item">
                     <i class="fas fa-database"></i> Database Schema
                 </a>
+                <a href="{% url 'admin_tools:withdrawal_list' %}" class="nav-item {% if 'withdrawals' in request.path %}active{% endif %}">
+                    <i class="fas fa-money-bill-wave"></i> Withdrawals
+                </a>
                 <a href="{% url 'admin_tools:feedback_list' %}" class="nav-item">
                     <i class="fas fa-comment"></i> User Feedback
                 </a>
@@ -563,3 +566,4 @@
     </script>
 </body>
 </html>
+

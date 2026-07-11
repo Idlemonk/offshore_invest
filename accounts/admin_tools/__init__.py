@@ -6,4 +6,6 @@ __all__ = [
         'feedback_list',
         'feedback_detail',
         'feedback_bulk_action'
+        'withdrawal_list',
+        'withdrawal_detail',
 ]

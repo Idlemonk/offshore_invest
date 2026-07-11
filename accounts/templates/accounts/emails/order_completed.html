@@ -1,0 +1,27 @@
+{% extends 'accounts/emails/base_email.html' %}
+
+{% block content %}
+<h2>Order Completed! 🎉</h2>
+
+<p>Dear {{ first_name }},</p>
+
+<p>Your investment order has been <strong>successfully completed</strong>!</p>
+
+<div class="highlight-box">
+    <p style="margin: 4px 0;"><strong>Order ID:</strong> #{{ order_id }}</p>
+    <p style="margin: 4px 0;"><strong>Asset:</strong> {{ asset_type }}</p>
+    <p style="margin: 4px 0;"><strong>Amount:</strong> ${{ amount|floatformat:2 }}</p>
+    <p style="margin: 4px 0;"><strong>Quantity:</strong> {{ quantity }}</p>
+</div>
+
+<p>Your portfolio has been updated. You can view your holdings in the dashboard.</p>
+
+<p style="text-align: center; margin: 30px 0;">
+    <a href="{{ site_url }}{% url 'accounts:dashboard' %}" class="button">View Portfolio →</a>
+</p>
+
+<p>Happy investing!</p>
+
+<p>Best regards,<br>
+<strong>Offshore Investment Team</strong></p>
+{% endblock %}

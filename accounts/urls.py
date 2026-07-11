@@ -3,7 +3,7 @@ from django.urls import path
 from django.contrib.auth import views as auth_views
 from accounts.views import (
     homepage, signup, login_view, logout_view,
-    kyc_wizard, kyc_status, kyc_retry, dashboard_views, buy_views, profile_views, order_views, learn_views, feedback_views
+    kyc_wizard, withdrawal_views, kyc_status, plans_views, kyc_retry, company_views, dashboard_views, buy_views, profile_views, order_views, learn_views, feedback_views
 )
 #from accounts import admin_tools
 
@@ -76,7 +76,31 @@ urlpatterns = [
 
     # Feedback 
     path('submit-feedback/', feedback_views.submit_feedback, name='submit_feedback'),
+
+    # Withdrawal System 
+    path('withdraw/', withdrawal_views.withdrawal_page, name='withdrawal'),
+    path('withdraw/create/', withdrawal_views.create_withdrawal, name='create_withdrawal'),
+    path('withdraw/history/', withdrawal_views.withdrawal_history, name='withdrawal_history'),
+    path('withdraw/<int:withdrawal_id>/', withdrawal_views.withdrawal_detail, name='withdrawal_detail'),
+    path('withdraw/<int:withdrawal_id>/cancel/', withdrawal_views.cancel_withdrawal, name='cancel_withdrawal'),
+
+    # Investment Plans 
+    path('plans/', plans_views.plans_page, name='plans'),
+    path('plans/<str:plan_type>/', plans_views.plan_details, name='plan_details'),
+    path('plans/<str:plan_type>/subscribe/', plans_views.plan_subscribe, name='plan_subscribe'),
+
+
+    # Company Pages
+    path('about/', company_views.about_page, name='about'),
+    path('contact/', company_views.contact_page, name='contact'),
+    path('privacy/', company_views.privacy_page, name='privacy'),
+    path('terms/', company_views.terms_page, name='terms'),
+    path('culture/', company_views.culture_page, name='culture'),
+    path('careers/', company_views.careers_page, name='careers'),
+    path('reviews/', company_views.reviews_page, name='reviews'),
+    path('reviews/submit/', company_views.submit_review, name='submit_review'),
          ]
+
 
 
 

@@ -1,0 +1,79 @@
+{% extends 'accounts/base.html' %}
+{% load static %}
+
+{% block title %}About Us{% endblock %}
+
+{% block content %}
+<div class="page-container" style="max-width: 900px; margin: 0 auto; padding: 40px 20px;">
+    <h1 style="font-size: 40px; margin-bottom: 24px;">About {{ info.company_name }}</h1>
+    
+    <div class="content-section" style="margin-bottom: 40px;">
+        <h2>Our Story</h2>
+        <p style="color: var(--text-secondary-light); line-height: 1.8;">
+            {{ info.description|default:"We are a leading investment platform dedicated to helping individuals grow their wealth through secure and transparent investment opportunities." }}
+        </p>
+    </div>
+    
+    <div class="content-section" style="margin-bottom: 40px;">
+        <h2>Our Mission</h2>
+        <p style="color: var(--text-secondary-light); line-height: 1.8;">
+            {{ info.mission|default:"To democratize investment opportunities and make wealth creation accessible to everyone." }}
+        </p>
+    </div>
+    
+    <div class="content-section" style="margin-bottom: 40px;">
+        <h2>Our Vision</h2>
+        <p style="color: var(--text-secondary-light); line-height: 1.8;">
+            {{ info.vision|default:"To become the world's most trusted investment platform, empowering millions to achieve financial freedom." }}
+        </p>
+    </div>
+    
+    <div class="content-section" style="margin-bottom: 40px;">
+        <h2>Our Values</h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;">
+            {% if info.values %}
+                {% for value in info.values %}
+                <div style="background: var(--bg-card-light); padding: 16px; border-radius: 12px; border: 1px solid var(--border-color-light); text-align: center;">
+                    <div style="font-size: 28px; margin-bottom: 8px;">✨</div>
+                    <p><strong>{{ value }}</strong></p>
+                </div>
+                {% empty %}
+                <div style="background: var(--bg-card-light); padding: 16px; border-radius: 12px; text-align: center;">
+                    <p style="color: var(--text-secondary-light);">Transparency • Integrity • Innovation • Trust</p>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div style="background: var(--bg-card-light); padding: 16px; border-radius: 12px; text-align: center;">
+                    <p style="color: var(--text-secondary-light);">Transparency • Integrity • Innovation • Trust</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div class="content-section">
+        <h2>Why Choose {{ info.company_name }}?</h2>
+        <ul style="list-style: none; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+            <li style="background: var(--bg-card-light); padding: 16px; border-radius: 12px; border: 1px solid var(--border-color-light);">
+                <strong>🔒 Secure</strong>
+                <p style="color: var(--text-secondary-light); font-size: 14px; margin: 4px 0 0;">Bank-grade security for your investments</p>
+            </li>
+            <li style="background: var(--bg-card-light); padding: 16px; border-radius: 12px; border: 1px solid var(--border-color-light);">
+                <strong>💰 Low Fees</strong>
+                <p style="color: var(--text-secondary-light); font-size: 14px; margin: 4px 0 0;">Competitive rates with full transparency</p>
+            </li>
+            <li style="background: var(--bg-card-light); padding: 16px; border-radius: 12px; border: 1px solid var(--border-color-light);">
+                <strong>🌍 Global</strong>
+                <p style="color: var(--text-secondary-light); font-size: 14px; margin: 4px 0 0;">Invest from anywhere in the world</p>
+            </li>
+            <li style="background: var(--bg-card-light); padding: 16px; border-radius: 12px; border: 1px solid var(--border-color-light);">
+                <strong>📈 Diverse</strong>
+                <p style="color: var(--text-secondary-light); font-size: 14px; margin: 4px 0 0;">Multiple investment options tailored to you</p>
+            </li>
+        </ul>
+    </div>
+    
+    <div style="text-align: center; margin-top: 40px; padding-top: 40px; border-top: 1px solid var(--border-color-light);">
+        <a href="{% url 'accounts:contact' %}" class="btn-primary">Get in Touch →</a>
+    </div>
+</div>
+{% endblock %}

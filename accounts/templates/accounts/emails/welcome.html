@@ -1,0 +1,27 @@
+{% extends 'accounts/emails/base_email.html' %}
+
+{% block content %}
+<h2>Welcome to Offshore Investment, {{ first_name }}! 🎉</h2>
+
+<p>We're thrilled to have you on board as part of our growing family of smart investors.</p>
+
+<p>Here's what you can do next:</p>
+<ul>
+    <li>✅ <strong>Complete KYC Verification</strong> - Unlock full access to all investment products</li>
+    <li>💰 <strong>Make Your First Investment</strong> - Start with as little as $50</li>
+    <li>📊 <strong>Track Your Portfolio</strong> - Monitor your investments in real-time</li>
+</ul>
+
+<div class="highlight-box">
+    <p style="margin: 0;"><strong>💡 Tip:</strong> Complete your KYC verification within 24 hours to get started immediately!</p>
+</div>
+
+<p style="text-align: center; margin: 30px 0;">
+    <a href="{{ site_url }}{% url 'accounts:kyc_wizard' %}" class="button">Start KYC Verification →</a>
+</p>
+
+<p>If you have any questions, our support team is here to help.</p>
+
+<p>Best regards,<br>
+<strong>Offshore Investment Team</strong></p>
+{% endblock %}

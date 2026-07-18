@@ -15,7 +15,6 @@ from accounts.admin_tools import (
     price_manager,
     feedback,
     withdrawal_approver,
-    company_manager,
 )
 
 app_name = 'admin_tools'

@@ -1,5 +1,5 @@
 """
-Company Views - About, Contact, Privacy, Terms, Culture, Careers, Reviews
+Company Views - About, Contact, Privacy, Terms, Culture, Careers, Reviews, FAQ
 """
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
@@ -119,50 +119,6 @@ def reviews_page(request):
     }
     return render(request, 'accounts/reviews.html', context)
 
-def faq_page(request):
-    """
-    Frequently Asked Questions page
-    """
-    faqs = [
-        {
-            'question': 'What is the minimum investment amount?',
-            'answer': 'The minimum investment amount is $50. This applies to all investment products on our platform.'
-        },
-        {
-            'question': 'How long does KYC verification take?',
-            'answer': 'KYC verification typically takes 48 business hours. You will receive an email notification once your verification is complete.'
-        },
-        {
-            'question': 'Can I withdraw my funds anytime?',
-            'answer': 'Yes, you can withdraw your funds anytime. However, if you have an active investment plan, early withdrawal fees may apply.'
-        },
-        {
-            'question': 'What payment methods are accepted?',
-            'answer': 'We accept Bitcoin (BTC), Ethereum (ETH), and USDT for investments. Withdrawals can be made to crypto wallets or loaded to your ATM card.'
-        },
-        {
-            'question': 'Is there a fee for ATM card?',
-            'answer': 'The ATM card has a monthly fee of $4.99. The annual fee is $59.88. Card loading is limited to 40% of your portfolio value.'
-        },
-        {
-            'question': 'How do I swap between assets?',
-            'answer': 'You can swap between assets (e.g., Gold to Bitcoin) using the Swap feature in your dashboard. Swap fees range from 0.1% to 0.6% based on the amount.'
-        },
-        {
-            'question': 'What happens if my KYC expires?',
-            'answer': 'KYC verification expires after 2 years. You will receive a warning email 30 days before expiry. After expiry, you will need to re-verify to continue investing and withdrawing.'
-        },
-        {
-            'question': 'Is my money safe?',
-            'answer': 'Yes, we implement bank-grade security measures including 256-bit SSL encryption, encrypted database storage, and regular security audits. All funds are held in secure wallets.'
-        },
-    ]
-    
-    context = {
-        'faqs': faqs,
-    }
-    return render(request, 'accounts/faq.html', context)
-
 
 @login_required
 def submit_review(request):
@@ -199,3 +155,75 @@ def submit_review(request):
     )
     return redirect('accounts:reviews')
 
+
+def faq_page(request):
+    """
+    Frequently Asked Questions page
+    """
+    faqs = [
+        {
+            'question': 'What is the minimum investment amount?',
+            'answer': 'The minimum investment amount is $50. This applies to all investment products on our platform including Bitcoin, Gold, and Tesla.'
+        },
+        {
+            'question': 'How long does KYC verification take?',
+            'answer': 'KYC verification typically takes 48 business hours. You will receive an email notification once your verification is complete. Weekends and holidays are excluded from this timeframe.'
+        },
+        {
+            'question': 'Can I withdraw my funds anytime?',
+            'answer': 'Yes, you can withdraw your funds anytime. However, if you have an active investment plan with a lock-up period, early withdrawal fees may apply. Please check your plan details for specific terms.'
+        },
+        {
+            'question': 'What payment methods are accepted for investments?',
+            'answer': 'We accept Bitcoin (BTC), Ethereum (ETH), and USDT for investments. Each asset has specific accepted payment methods: Bitcoin accepts BTC, Gold accepts BTC/ETH/USDT, and Tesla accepts USDT only.'
+        },
+        {
+            'question': 'Is there a fee for the ATM card?',
+            'answer': 'The ATM card has a monthly fee of $4.99 ($59.88 annually). Card loading is limited to 40% of your total portfolio value. The card is available to KYC-verified users with a minimum balance of $99.99 and account age of at least 72 hours.'
+        },
+        {
+            'question': 'How do I swap between assets?',
+            'answer': 'You can swap between assets (e.g., Gold to Bitcoin) using the Swap feature in your dashboard. Swap fees range from 0.1% to 0.6% based on the amount being swapped. The minimum swap amount is $50.'
+        },
+        {
+            'question': 'What happens if my KYC expires?',
+            'answer': 'KYC verification expires after 2 years. You will receive a warning email 30 days before expiry. After expiry, you will need to re-verify to continue investing and withdrawing funds. Your existing holdings remain but you cannot add new investments.'
+        },
+        {
+            'question': 'Is my money safe on your platform?',
+            'answer': 'Yes, we implement bank-grade security measures including 256-bit SSL encryption, encrypted database storage, regular security audits, and access controls. All crypto funds are held in secure wallets with multi-signature protection.'
+        },
+        {
+            'question': 'What investment plans are available?',
+            'answer': 'We offer three investment plans: Basic, Standard, and Premium. Each plan has different minimum investment amounts, lock-up periods, expected ROI, and benefits. Visit our Plans page to compare and choose the best plan for your goals.'
+        },
+        {
+            'question': 'How do I contact support?',
+            'answer': 'You can contact our support team via the Contact Us page, email us at support@offshoreinvestment.com, or call us at the number listed on our contact page. We typically respond within 24 hours during business days.'
+        },
+        {
+            'question': 'Can I have multiple investment plans?',
+            'answer': 'Yes, you can have multiple investment plans within one user account. You can also start with a Basic plan and later upgrade to Standard or Premium as your investment grows.'
+        },
+        {
+            'question': 'What is synthetic Tesla stock?',
+            'answer': 'Synthetic Tesla stock is a tokenized asset that tracks the real Tesla stock price. 1 synthetic Tesla token equals 1/1000 of a real Tesla share (1,000 tokens = 1 share). You can invest using USDT and benefit from Tesla stock price movements.'
+        },
+        {
+            'question': 'How do I refer a friend?',
+            'answer': 'You can refer a friend by sharing your unique referral link from your dashboard. When your friend signs up and makes their first investment, you both earn a bonus reward.'
+        },
+        {
+            'question': 'What is the 40% ATM card rule?',
+            'answer': 'The 40% rule means you can only load up to 40% of your total portfolio value onto your ATM card at any time. This is a security measure to protect your investments.'
+        },
+        {
+            'question': 'Do you offer customer support in multiple languages?',
+            'answer': 'Yes, our customer support team is available in English, Spanish, French, and Portuguese. We are continuously expanding our language support.'
+        },
+    ]
+    
+    context = {
+        'faqs': faqs,
+    }
+    return render(request, 'accounts/faq.html', context)
